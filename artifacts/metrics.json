@@ -1,0 +1,50 @@
+{
+  "trained_at": "2026-12-27T00:07:22.069465+00:00",
+  "data_summary": {
+    "knowledge_docs": 22,
+    "intent_rows": 62,
+    "moderation_rows": 35,
+    "glossary_terms": 12,
+    "hf_dataset": null,
+    "hf_resolved_id": null,
+    "hf_used": false,
+    "hf_error": null
+  },
+  "moderation": {
+    "model": "moderation_classifier",
+    "num_samples": 35,
+    "cv_folds": 5,
+    "accuracy": 0.5429,
+    "macro_f1": 0.4827,
+    "class_distribution": {
+      "allow": 16,
+      "block_harmful": 10,
+      "redirect_offtopic": 9
+    },
+    "artifact_path": "artifacts\\moderation_model.joblib"
+  },
+  "intent_router": {
+    "model": "intent_router",
+    "num_samples": 62,
+    "cv_folds": 5,
+    "accuracy": 0.3871,
+    "macro_f1": 0.3561,
+    "class_distribution": {
+      "weather": 12,
+      "warehouse": 12,
+      "glossary": 11,
+      "knowledge_qa": 13,
+      "multi_tool": 7,
+      "smalltalk": 7
+    },
+    "artifact_path": "artifacts\\intent_router.joblib"
+  },
+  "vector_index": {
+    "model": "hybrid_vector_index",
+    "num_docs": 22,
+    "svd_components": 21,
+    "self_recall_at_1": 0.8636,
+    "self_recall_at_3": 1.0,
+    "artifact_path": "artifacts\\vector_index.joblib"
+  }
+}

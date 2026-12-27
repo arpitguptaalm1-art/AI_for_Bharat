@@ -1,0 +1,74 @@
+[
+  {
+    "term": "MSP",
+    "aliases": ["minimum support price", "nyuntam samarthan mulya", "एमएसपी", "न्यूनतम समर्थन मूल्य"],
+    "language": "en",
+    "definition": "Minimum Support Price (MSP) is the government-guaranteed floor price announced by India before sowing seasons to protect farmers from sharp market price drops."
+  },
+  {
+    "term": "KCC",
+    "aliases": ["kisan credit card", "किसान क्रेडिट कार्ड", "केसीसी", "agri loan card"],
+    "language": "en",
+    "definition": "Kisan Credit Card (KCC) provides farmers with timely short-term credit for crop cultivation, seeds, fertilizers, and post-harvest expenses at subsidized interest rates."
+  },
+  {
+    "term": "PM-KISAN",
+    "aliases": ["pm kisan", "samman nidhi", "पीएम किसान", "किसान सम्मान निधि"],
+    "language": "en",
+    "definition": "PM-KISAN is a central sector scheme providing Rs 6,000 per year in three equal installments of Rs 2,000 directly into the bank accounts of eligible landholding farmer families."
+  },
+  {
+    "term": "PMFBY",
+    "aliases": ["fasal bima", "crop insurance", "प्रधानमंत्री फसल बीमा योजना", "फसल बीमा"],
+    "language": "en",
+    "definition": "Pradhan Mantri Fasal Bima Yojana (PMFBY) offers affordable crop insurance against natural calamities, pests, and diseases with uniform low premiums (2% Kharif, 1.5% Rabi, 5% commercial/horticultural)."
+  },
+  {
+    "term": "Kharif",
+    "aliases": ["kharif season", "monsoon crop", "खरीफ", "खरीफ फसल"],
+    "language": "en",
+    "definition": "Kharif crops are sown at the start of the southwest monsoon (June-July) and harvested in autumn (September-October). Major crops include paddy, maize, cotton, bajra, and soybean."
+  },
+  {
+    "term": "Rabi",
+    "aliases": ["rabi season", "winter crop", "रबी", "रबी फसल"],
+    "language": "en",
+    "definition": "Rabi crops are sown in winter (October-December) and harvested in spring (March-April). Major crops include wheat, barley, mustard, gram (chana), and peas."
+  },
+  {
+    "term": "Zaid",
+    "aliases": ["zaid season", "summer crop", "जायद", "जायद फसल"],
+    "language": "en",
+    "definition": "Zaid crops are short-duration summer crops grown between Rabi and Kharif (March-June), such as watermelon, muskmelon, cucumber, and fodder crops."
+  },
+  {
+    "term": "NPK",
+    "aliases": ["npk fertilizer", "nitrogen phosphorus potassium", "एनपीके", "खाद अनुपात"],
+    "language": "en",
+    "definition": "NPK represents the three primary plant nutrients in fertilizer: Nitrogen (N) for leaf growth, Phosphorus (P) for roots and flowering, and Potassium (K) for disease resistance and grain quality."
+  },
+  {
+    "term": "e-NAM",
+    "aliases": ["enam", "electronic mandi", "ई-नाम", "ऑनलाइन मंडी"],
+    "language": "en",
+    "definition": "e-NAM (National Agriculture Market) is a pan-India electronic trading portal that networks existing APMC mandis to create a unified national market for agricultural commodities."
+  },
+  {
+    "term": "Cold Storage",
+    "aliases": ["warehouse", "godown", "sheetgrah", "कोल्ड स्टोरेज", "गोदाम", "शीतगृह"],
+    "language": "en",
+    "definition": "Cold storage and agri-warehouses preserve harvested crops under controlled temperature and humidity to reduce post-harvest spoilage and help farmers sell when market prices improve."
+  },
+  {
+    "term": "Soil Health Card",
+    "aliases": ["shc", "mitti parikshan", "मृदा स्वास्थ्य कार्ड", "मिट्टी जांच"],
+    "language": "en",
+    "definition": "The Soil Health Card reports nutrient status of farm soil (pH, EC, organic carbon, NPK, micronutrients) and recommends crop-wise fertilizer dosages to improve yield and lower input cost."
+  },
+  {
+    "term": "Drip Irrigation",
+    "aliases": ["tapak sinchai", "micro irrigation", "टपक सिंचाई", "ड्रिप इरिगेशन"],
+    "language": "en",
+    "definition": "Drip irrigation delivers water slowly and directly to plant roots through emitters, saving 30-60% water compared to flood irrigation and reducing weed growth."
+  }
+]

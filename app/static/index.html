@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI for Bharat — Voice Agent Demo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .badge {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .badge.live { border-color: var(--green); color: #86efac; }
+    .badge.fallback { border-color: var(--amber); color: #fde68a; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    select, input[type="text"] {
+      background: #0b1220; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem;
+    }
+    input[type="text"] { flex: 1; min-width: 220px; }
+    button {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    #micBtn { background: var(--accent); color: #0b1220; min-width: 150px; }
+    #micBtn.listening { background: var(--red); color: white; animation: pulse 1.2s infinite; }
+    #sendBtn { background: var(--green); color: #052e16; }
+    #stopSpeakBtn { background: #334155; color: var(--text); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .pipeline {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px; margin-top: 12px;
+    }
+    .stage {
+      background: #0b1220; border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-size: 0.8rem; color: var(--muted);
+    }
+    .stage.active { border-color: var(--accent); color: var(--text); }
+    .stage.done { border-color: var(--green); color: #bbf7d0; }
+    .stage.blocked { border-color: var(--red); color: #fecaca; }
+    .stage b { display: block; margin-bottom: 3px; font-size: 0.82rem; }
+    #answer {
+      white-space: pre-wrap; line-height: 1.55; font-size: 1.05rem;
+      min-height: 60px; margin-top: 8px;
+    }
+    .meta { color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
+    pre {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow-x: auto; font-size: 0.78rem; color: #cbd5e1;
+      max-height: 240px;
+    }
+    label.inline { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI for Bharat — Multilingual Voice Agent</h1>
+    <p class="subtitle">Speak into your microphone (Hindi, English, or regional languages) or type a query to test the full ML pipeline live.</p>
+
+    <div class="badges" id="statusBadges">
+      <span class="badge">Loading backend status...</span>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <select id="langSelect" title="Speech Language">
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="en-IN">English (en-IN)</option>
+          <option value="ta-IN">Tamil (ta-IN)</option>
+          <option value="te-IN">Telugu (te-IN)</option>
+          <option value="bn-IN">Bengali (bn-IN)</option>
+          <option value="mr-IN">Marathi (mr-IN)</option>
+          <option value="gu-IN">Gujarati (gu-IN)</option>
+          <option value="kn-IN">Kannada (kn-IN)</option>
+          <option value="ml-IN">Malayalam (ml-IN)</option>
+          <option value="pa-IN">Punjabi (pa-IN)</option>
+        </select>
+        <select id="citySelect" title="Location">
+          <option value="Lucknow">Lucknow</option>
+          <option value="Kanpur">Kanpur</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Jaipur">Jaipur</option>
+          <option value="Nashik">Nashik</option>
+          <option value="Varanasi">Varanasi</option>
+        </select>
+        <button id="micBtn" type="button">🎤 Start Speaking</button>
+        <button id="recBtn" type="button" style="background:#a855f7;color:#fff;">🎙 IndicWhisper Rec</button>
+        <label class="inline"><input type="checkbox" id="autoSpeak" checked /> Speak reply</label>
+        <button id="stopSpeakBtn" type="button">Stop Audio</button>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <input id="queryInput" type="text" placeholder="Your voice transcript appears here (or type e.g. 'आज लखनऊ में मौसम कैसा रहेगा?')" />
+        <button id="sendBtn" type="button">Send</button>
+      </div>
+      <div class="meta" id="micStatus">Click "Start Speaking" and allow microphone permission in Chrome/Edge.</div>
+
+      <div class="pipeline">
+        <div class="stage" id="st-asr"><b>1. ASR / Lang</b><span>waiting</span></div>
+        <div class="stage" id="st-mod"><b>2. Moderation</b><span>waiting</span></div>
+        <div class="stage" id="st-intent"><b>3. Intent Router</b><span>waiting</span></div>
+        <div class="stage" id="st-context"><b>4. RAG / APIs</b><span>waiting</span></div>
+        <div class="stage" id="st-llm"><b>5. Agent Reply</b><span>waiting</span></div>
+        <div class="stage" id="st-tts"><b>6. TTS Output</b><span>waiting</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Agent Response</strong>
+      <div id="answer">Ask about weather, cold storage / warehouse space, MSP, KCC, PM-KISAN, or crop advice.</div>
+      <div class="meta" id="answerMeta"></div>
+    </div>
+
+    <div class="card">
+      <strong>Context & Trace (Glossary, Vector RAG, Tool Outputs)</strong>
+      <pre id="traceBox">No query run yet.</pre>
+    </div>
+  </div>
+
+  <script>
+    const micBtn = document.getElementById("micBtn");
+    const recBtn = document.getElementById("recBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
+    const queryInput = document.getElementById("queryInput");
+    const langSelect = document.getElementById("langSelect");
+    const citySelect = document.getElementById("citySelect");
+    const autoSpeak = document.getElementById("autoSpeak");
+    const micStatus = document.getElementById("micStatus");
+    const answerEl = document.getElementById("answer");
+    const answerMeta = document.getElementById("answerMeta");
+    const traceBox = document.getElementById("traceBox");
+    const statusBadges = document.getElementById("statusBadges");
+    const API_BASE = window.location.protocol === "file:" ? "http://localhost:8000" : "";
+
+    let recognition = null;
+    let isListening = false;
+    let activeAudio = null;
+
+    function setStage(id, cls, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = "stage " + (cls || "");
+      el.querySelector("span").textContent = text;
+    }
+
+    function resetStages() {
+      ["st-asr", "st-mod", "st-intent", "st-context", "st-llm", "st-tts"].forEach((id) => setStage(id, "", "waiting"));
+    }
+
+    function stopAudio() {
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text, ttsPayload, langCode) {
+      if (!autoSpeak.checked || !text) return;
+      stopAudio();
+
+      if (ttsPayload && ttsPayload.audio_base64) {
+        const mime = ttsPayload.mime_type || "audio/wav";
+        activeAudio = new Audio(`data:${mime};base64,${ttsPayload.audio_base64}`);
+        activeAudio.play().catch((err) => {
+          micStatus.textContent = "Audio autoplay blocked: " + err.message;
+        });
+        setStage("st-tts", "done", "Bhashini audio");
+        return;
+      }
+
+      if ("speechSynthesis" in window) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode || langSelect.value || "en-IN";
+        window.speechSynthesis.speak(utter);
+        setStage("st-tts", "done", "Browser TTS");
+      } else {
+        setStage("st-tts", "active", "TTS unavailable");
+      }
+    }
+
+    async function loadHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/health`);
+        const data = await res.json();
+        const bhashini = data.services?.bhashini_asr_tts || "fallback";
+        const llm = data.services?.llm || "offline_grounded";
+        const weather = data.services?.weather_api || "fallback";
+        const allModels = Object.values(data.models_loaded || {}).every(Boolean);
+        statusBadges.innerHTML = `
+          <span class="badge ${allModels ? "live" : "fallback"}">ML Artifacts: ${allModels ? "Loaded" : "Missing"}</span>
+          <span class="badge ${bhashini === "live" ? "live" : "fallback"}">Bhashini: ${bhashini}</span>
+          <span class="badge ${llm === "live" ? "live" : "fallback"}">LLM: ${llm}</span>
+          <span class="badge ${weather.includes("live") ? "live" : "fallback"}">Weather: ${weather}</span>
+        `;
+      } catch (e) {
+        statusBadges.innerHTML = `<span class="badge fallback">Backend offline — run: uvicorn app.main:app --port 8000 --reload</span>`;
+      }
+    }
+
+    async function sendQuery(text, fromVoice = false) {
+      const cleaned = (text || "").trim();
+      if (!cleaned) return;
+
+      resetStages();
+      setStage("st-asr", "done", fromVoice ? `voice (${langSelect.value})` : "text input");
+      answerEl.textContent = "";
+      answerMeta.textContent = "";
+      traceBox.textContent = "Processing...";
+
+      const shortLang = langSelect.value.split("-")[0];
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/query/stream`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: cleaned,
+            language: fromVoice ? shortLang : null,
+            location: citySelect.value,
+            include_tts: true,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalPayload = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop() || "";
+
+          for (const block of blocks) {
+            const lines = block.split("\n");
+            let eventName = "message";
+            let dataStr = "";
+            for (const line of lines) {
+              if (line.startsWith("event:")) eventName = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+
+            if (eventName === "moderation") {
+              setStage("st-mod", payload.allowed ? "done" : "blocked", payload.label);
+            } else if (eventName === "intent") {
+              setStage("st-intent", "done", `${payload.intent} (${Math.round(payload.confidence * 100)}%)`);
+            } else if (eventName === "context") {
+              const g = (payload.glossary_hits || []).length;
+              const r = (payload.rag_hits || []).length;
+              const t = (payload.tool_outputs || []).length;
+              setStage("st-context", "done", `G:${g} RAG:${r} API:${t}`);
+              traceBox.textContent = JSON.stringify(payload, null, 2);
+            } else if (eventName === "token") {
+              answerEl.textContent += payload.text;
+              setStage("st-llm", "active", "streaming...");
+            } else if (eventName === "tts") {
+              setStage("st-tts", "active", payload.mode);
+            } else if (eventName === "done") {
+              finalPayload = payload;
+              setStage("st-llm", "done", payload.answer_mode);
+              answerMeta.textContent = `Language: ${payload.language} | Total latency: ${payload.latencies?.total_ms} ms` +
+                (payload.warnings?.length ? ` | Warnings: ${payload.warnings.join(" ; ")}` : "");
+              if (!traceBox.textContent || traceBox.textContent === "Processing...") {
+                traceBox.textContent = JSON.stringify({
+                  glossary_hits: payload.glossary_hits,
+                  rag_hits: payload.rag_hits,
+                  tool_outputs: payload.tool_outputs,
+                }, null, 2);
+              }
+              speakText(payload.answer, payload.tts, langSelect.value);
+            }
+          }
+        }
+      } catch (err) {
+        answerEl.textContent = "Error: " + err.message;
+        traceBox.textContent = String(err);
+      }
+    }
+
+    function setupSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        micBtn.disabled = true;
+        micStatus.textContent = "Browser SpeechRecognition not supported here. Use Chrome or Edge, or type below.";
+        return null;
+      }
+      const sr = new SR();
+      sr.continuous = false;
+      sr.interimResults = true;
+
+      sr.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "⏹ Listening...";
+        micStatus.textContent = "Speak now...";
+        setStage("st-asr", "active", "listening...");
+      };
+
+      sr.onresult = (event) => {
+        let transcript = "";
+        let isFinal = false;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+          if (event.results[i].isFinal) isFinal = true;
+        }
+        queryInput.value = transcript;
+        if (isFinal) {
+          micStatus.textContent = `Heard: "${transcript}"`;
+          sendQuery(transcript, true);
+        }
+      };
+
+      sr.onerror = (event) => {
+        micStatus.textContent = "Mic error: " + event.error;
+      };
+
+      sr.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 Start Speaking";
+      };
+      return sr;
+    }
+
+    recognition = setupSpeechRecognition();
+
+    micBtn.addEventListener("click", () => {
+      stopAudio();
+      if (!recognition) return;
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.lang = langSelect.value;
+        recognition.start();
+      }
+    });
+
+    // Real audio recording sent to /api/v1/query/voice (Bhashini ASR or local IndicWhisper)
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+
+    async function sendAudioBlob(blob) {
+      resetStages();
+      setStage("st-asr", "active", "transcribing...");
+      micStatus.textContent = "Sending audio to backend ASR (Bhashini / IndicWhisper)...";
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const b64 = String(reader.result || "").split(",")[1] || "";
+        const shortLang = langSelect.value.split("-")[0];
+        try {
+          const res = await fetch(`${API_BASE}/api/v1/query/voice`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              audio_base64: b64,
+              audio_format: blob.type.includes("ogg") ? "ogg" : "webm",
+              source_language: shortLang,
+              location: citySelect.value,
+              include_tts: true,
+              hint_text: queryInput.value || null,
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          queryInput.value = payload.query || "";
+          setStage("st-asr", "done", `${payload.asr_mode} (${payload.language})`);
+          setStage("st-mod", payload.moderation?.allowed ? "done" : "blocked", payload.moderation?.label || "");
+          if (payload.intent) {
+            setStage("st-intent", "done", `${payload.intent.intent} (${Math.round(payload.intent.confidence * 100)}%)`);
+          }
+          const g = (payload.glossary_hits || []).length;
+          const r = (payload.rag_hits || []).length;
+          const t = (payload.tool_outputs || []).length;
+          setStage("st-context", "done", `G:${g} RAG:${r} API:${t}`);
+          setStage("st-llm", "done", payload.answer_mode);
+          answerEl.textContent = payload.answer || "";
+          answerMeta.textContent = `Language: ${payload.language} | ASR: ${payload.asr_mode} | Latency: ${payload.latencies?.total_ms} ms` +
+            (payload.warnings?.length ? ` | Warnings: ${payload.warnings.join(" ; ")}` : "");
+          traceBox.textContent = JSON.stringify({
+            glossary_hits: payload.glossary_hits,
+            rag_hits: payload.rag_hits,
+            tool_outputs: payload.tool_outputs,
+          }, null, 2);
+          micStatus.textContent = `Transcribed (${payload.asr_mode}): "${payload.query}"`;
+          speakText(payload.answer, payload.tts, langSelect.value);
+        } catch (err) {
+          setStage("st-asr", "blocked", "error");
+          micStatus.textContent = "Audio ASR error: " + err.message;
+          answerEl.textContent = "Error: " + err.message;
+        }
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    recBtn.addEventListener("click", async () => {
+      stopAudio();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micStatus.textContent = "Microphone recording not supported in this browser.";
+        return;
+      }
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          isRecording = false;
+          recBtn.textContent = "🎙 IndicWhisper Rec";
+          stream.getTracks().forEach((tr) => tr.stop());
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          sendAudioBlob(blob);
+        };
+        isRecording = true;
+        recBtn.textContent = "⏹ Stop & Transcribe";
+        micStatus.textContent = "Recording audio... click 'Stop & Transcribe' when done.";
+        setStage("st-asr", "active", "recording...");
+        mediaRecorder.start();
+      } catch (err) {
+        micStatus.textContent = "Mic permission error: " + err.message;
+      }
+    });
+
+    sendBtn.addEventListener("click", () => sendQuery(queryInput.value, false));
+    stopSpeakBtn.addEventListener("click", stopAudio);
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendQuery(queryInput.value, false);
+    });
+
+    loadHealth();
+  </script>
+</body>
+</html>

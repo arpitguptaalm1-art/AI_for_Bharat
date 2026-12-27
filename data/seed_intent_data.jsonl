@@ -1,0 +1,62 @@
+{"text": "What is the weather forecast in Lucknow today?", "intent": "weather", "language": "en"}
+{"text": "Will it rain tomorrow in Kanpur?", "intent": "weather", "language": "en"}
+{"text": "Check temperature and humidity for wheat spraying", "intent": "weather", "language": "en"}
+{"text": "Is there a heatwave alert in Jaipur this week?", "intent": "weather", "language": "en"}
+{"text": "Tell me wind speed and rainfall probability today", "intent": "weather", "language": "en"}
+{"text": "What is the weather in Nashik right now?", "intent": "weather", "language": "en"}
+{"text": "Should I irrigate today based on rain forecast?", "intent": "weather", "language": "en"}
+{"text": "आज लखनऊ में मौसम कैसा रहेगा?", "intent": "weather", "language": "hi"}
+{"text": "क्या कल बारिश होगी मेरे शहर में?", "intent": "weather", "language": "hi"}
+{"text": "तापमान और हवा की गति बताओ", "intent": "weather", "language": "hi"}
+{"text": "aaj baarish hogi kya?", "intent": "weather", "language": "hi"}
+{"text": "kal mausam kaisa rahega", "intent": "weather", "language": "hi"}
+{"text": "How much space is left in the Lucknow cold storage?", "intent": "warehouse", "language": "en"}
+{"text": "Check warehouse availability for 200 bags of potato", "intent": "warehouse", "language": "en"}
+{"text": "What are cold storage charges per quintal?", "intent": "warehouse", "language": "en"}
+{"text": "Find nearby grain godown capacity in Kanpur", "intent": "warehouse", "language": "en"}
+{"text": "Is dry storage available for wheat harvest?", "intent": "warehouse", "language": "en"}
+{"text": "Show warehouse stock and booking rates for onion", "intent": "warehouse", "language": "en"}
+{"text": "Nearest godown temperature and free slots", "intent": "warehouse", "language": "en"}
+{"text": "गोदाम में कितनी जगह खाली है?", "intent": "warehouse", "language": "hi"}
+{"text": "कोल्ड स्टोरेज का किराया कितना है?", "intent": "warehouse", "language": "hi"}
+{"text": "आलू रखने के लिए वेयरहाउस बताओ", "intent": "warehouse", "language": "hi"}
+{"text": "godam me jagah hai kya wheat ke liye", "intent": "warehouse", "language": "hi"}
+{"text": "cold storage rate batao", "intent": "warehouse", "language": "hi"}
+{"text": "What is MSP?", "intent": "glossary", "language": "en"}
+{"text": "Define KCC scheme", "intent": "glossary", "language": "en"}
+{"text": "What does NPK mean in fertilizer?", "intent": "glossary", "language": "en"}
+{"text": "Explain Kharif and Rabi crops", "intent": "glossary", "language": "en"}
+{"text": "What is the meaning of PMFBY?", "intent": "glossary", "language": "en"}
+{"text": "Define e-NAM portal", "intent": "glossary", "language": "en"}
+{"text": "What is a Soil Health Card?", "intent": "glossary", "language": "en"}
+{"text": "एमएसपी का मतलब क्या होता है?", "intent": "glossary", "language": "hi"}
+{"text": "खरीफ और रबी फसल किसे कहते हैं?", "intent": "glossary", "language": "hi"}
+{"text": "केसीसी क्या है?", "intent": "glossary", "language": "hi"}
+{"text": "NPK ka matlab kya hai", "intent": "glossary", "language": "hi"}
+{"text": "How do I control blast disease in paddy?", "intent": "knowledge_qa", "language": "en"}
+{"text": "When should I give first irrigation to wheat crop?", "intent": "knowledge_qa", "language": "en"}
+{"text": "Best moisture level for storing wheat grain", "intent": "knowledge_qa", "language": "en"}
+{"text": "How to cure potatoes before cold storage?", "intent": "knowledge_qa", "language": "en"}
+{"text": "How do I claim PMFBY crop insurance after flood?", "intent": "knowledge_qa", "language": "en"}
+{"text": "My PM-KISAN installment did not arrive, what to check?", "intent": "knowledge_qa", "language": "en"}
+{"text": "How to manage aphid pest in mustard crop?", "intent": "knowledge_qa", "language": "en"}
+{"text": "Benefits of drip irrigation subsidy", "intent": "knowledge_qa", "language": "en"}
+{"text": "Pink bollworm management in cotton", "intent": "knowledge_qa", "language": "en"}
+{"text": "गेहूं की पहली सिंचाई कब करनी चाहिए?", "intent": "knowledge_qa", "language": "hi"}
+{"text": "अनाज को गोदाम में रखने से पहले कितना सुखाएं?", "intent": "knowledge_qa", "language": "hi"}
+{"text": "पीएम किसान की किस्त कैसे चेक करें?", "intent": "knowledge_qa", "language": "hi"}
+{"text": "gehu me sinchai kab kare", "intent": "knowledge_qa", "language": "hi"}
+{"text": "Check weather in Lucknow and tell me if nearby cold storage has space", "intent": "multi_tool", "language": "en"}
+{"text": "Will it rain today and should I move my wheat to a godown?", "intent": "multi_tool", "language": "en"}
+{"text": "Compare temperature forecast with potato storage capacity and rate", "intent": "multi_tool", "language": "en"}
+{"text": "Check rain forecast and warehouse availability for onion", "intent": "multi_tool", "language": "en"}
+{"text": "What is MSP and is there space in the wheat warehouse right now?", "intent": "multi_tool", "language": "en"}
+{"text": "मौसम और गोदाम में खाली जगह दोनों बताओ", "intent": "multi_tool", "language": "hi"}
+{"text": "baarish ka forecast aur cold storage rate dono batao", "intent": "multi_tool", "language": "hi"}
+{"text": "Hello", "intent": "smalltalk", "language": "en"}
+{"text": "Hi, how can you help me?", "intent": "smalltalk", "language": "en"}
+{"text": "Good morning", "intent": "smalltalk", "language": "en"}
+{"text": "Thank you so much", "intent": "smalltalk", "language": "en"}
+{"text": "Namaste", "intent": "smalltalk", "language": "hi"}
+{"text": "नमस्ते, आप क्या कर सकते हैं?", "intent": "smalltalk", "language": "hi"}
+{"text": "धन्यवाद", "intent": "smalltalk", "language": "hi"}
