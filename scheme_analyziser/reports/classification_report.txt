@@ -1,0 +1,20 @@
+                                          precision    recall  f1-score   support
+
+         Agriculture,Rural & Environment     0.9140    0.9444    0.9290        90
+Banking,Financial Services and Insurance     0.5667    0.5667    0.5667        30
+             Business & Entrepreneurship     0.8313    0.8214    0.8263        84
+                    Education & Learning     0.8614    0.9533    0.9051       150
+                       Health & Wellness     0.7143    0.7576    0.7353        33
+                       Housing & Shelter     0.6667    0.4286    0.5217        14
+            Science, IT & Communications     0.6250    0.5556    0.5882         9
+                     Skills & Employment     0.6154    0.5333    0.5714        30
+            Social welfare & Empowerment     0.7822    0.8272    0.8041       191
+                        Sports & Culture     0.7143    0.8824    0.7895        17
+              Transport & Infrastructure     0.0000    0.0000    0.0000         6
+                        Travel & Tourism     1.0000    0.4000    0.5714         5
+                    Utility & Sanitation     1.0000    0.5000    0.6667         4
+                         Women and Child     0.0000    0.0000    0.0000        16
+
+                                accuracy                         0.7997       679
+                               macro avg     0.6637    0.5836    0.6054       679
+                            weighted avg     0.7744    0.7997    0.7840       679

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="546" viewBox="0 0 880 546">
+<rect width="100%" height="100%" fill="#ffffff" rx="12"/>
+<text x="28" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Primary Category Distribution (15 Canonical Categories)</text>
+<text x="28" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Notice the strong class imbalance — why we use stratified split, balanced weights &amp; Macro-F1</text>
+<text x="263" y="83" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Social welfare &amp; Empowerment</text>
+<rect x="275" y="68" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="68" width="530" height="22" fill="#2563eb" rx="5"/>
+<text x="813" y="83" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">954</text>
+<text x="263" y="113" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Education &amp; Learning</text>
+<rect x="275" y="98" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="98" width="416" height="22" fill="#2563eb" rx="5"/>
+<text x="699" y="113" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">749</text>
+<text x="263" y="143" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Agriculture,Rural &amp; Environment</text>
+<rect x="275" y="128" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="128" width="249" height="22" fill="#2563eb" rx="5"/>
+<text x="532" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">449</text>
+<text x="263" y="173" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Business &amp; Entrepreneurship</text>
+<rect x="275" y="158" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="158" width="232" height="22" fill="#2563eb" rx="5"/>
+<text x="515" y="173" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">419</text>
+<text x="263" y="203" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Health &amp; Wellness</text>
+<rect x="275" y="188" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="188" width="90" height="22" fill="#2563eb" rx="5"/>
+<text x="373" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">163</text>
+<text x="263" y="233" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Skills &amp; Employment</text>
+<rect x="275" y="218" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="218" width="84" height="22" fill="#2563eb" rx="5"/>
+<text x="367" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">152</text>
+<text x="263" y="263" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Banking,Financial Services and Insurance</text>
+<rect x="275" y="248" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="248" width="83" height="22" fill="#2563eb" rx="5"/>
+<text x="366" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">151</text>
+<text x="263" y="293" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Sports &amp; Culture</text>
+<rect x="275" y="278" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="278" width="46" height="22" fill="#0284c7" rx="5"/>
+<text x="329" y="293" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">83</text>
+<text x="263" y="323" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Women and Child</text>
+<rect x="275" y="308" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="308" width="45" height="22" fill="#0284c7" rx="5"/>
+<text x="328" y="323" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">81</text>
+<text x="263" y="353" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Housing &amp; Shelter</text>
+<rect x="275" y="338" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="338" width="39" height="22" fill="#0284c7" rx="5"/>
+<text x="322" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">71</text>
+<text x="263" y="383" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Science, IT &amp; Communications</text>
+<rect x="275" y="368" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="368" width="24" height="22" fill="#0284c7" rx="5"/>
+<text x="307" y="383" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">44</text>
+<text x="263" y="413" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Transport &amp; Infrastructure</text>
+<rect x="275" y="398" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="398" width="17" height="22" fill="#0284c7" rx="5"/>
+<text x="300" y="413" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">31</text>
+<text x="263" y="443" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Travel &amp; Tourism</text>
+<rect x="275" y="428" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="428" width="13" height="22" fill="#0284c7" rx="5"/>
+<text x="296" y="443" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">25</text>
+<text x="263" y="473" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Utility &amp; Sanitation</text>
+<rect x="275" y="458" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="458" width="12" height="22" fill="#0284c7" rx="5"/>
+<text x="295" y="473" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">22</text>
+<text x="263" y="503" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#1e293b">Public Safety,Law &amp; Justice</text>
+<rect x="275" y="488" width="530" height="22" fill="#f1f5f9" rx="5"/>
+<rect x="275" y="488" width="4" height="22" fill="#dc2626" rx="5"/>
+<text x="287" y="503" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#0f172a">3 (multi-label only)</text>
+</svg>

@@ -1,0 +1,147 @@
+{
+  "winner_model": "Tuned LinearSVC (Calibrated)",
+  "test_rows": 679,
+  "num_classes": 14,
+  "accuracy": 0.7997,
+  "macro_precision": 0.6637,
+  "macro_recall": 0.5836,
+  "macro_f1": 0.6054,
+  "weighted_f1": 0.784,
+  "per_class_report": {
+    "Agriculture,Rural & Environment": {
+      "precision": 0.914,
+      "recall": 0.9444,
+      "f1-score": 0.929,
+      "support": 90.0
+    },
+    "Banking,Financial Services and Insurance": {
+      "precision": 0.5667,
+      "recall": 0.5667,
+      "f1-score": 0.5667,
+      "support": 30.0
+    },
+    "Business & Entrepreneurship": {
+      "precision": 0.8313,
+      "recall": 0.8214,
+      "f1-score": 0.8263,
+      "support": 84.0
+    },
+    "Education & Learning": {
+      "precision": 0.8614,
+      "recall": 0.9533,
+      "f1-score": 0.9051,
+      "support": 150.0
+    },
+    "Health & Wellness": {
+      "precision": 0.7143,
+      "recall": 0.7576,
+      "f1-score": 0.7353,
+      "support": 33.0
+    },
+    "Housing & Shelter": {
+      "precision": 0.6667,
+      "recall": 0.4286,
+      "f1-score": 0.5217,
+      "support": 14.0
+    },
+    "Science, IT & Communications": {
+      "precision": 0.625,
+      "recall": 0.5556,
+      "f1-score": 0.5882,
+      "support": 9.0
+    },
+    "Skills & Employment": {
+      "precision": 0.6154,
+      "recall": 0.5333,
+      "f1-score": 0.5714,
+      "support": 30.0
+    },
+    "Social welfare & Empowerment": {
+      "precision": 0.7822,
+      "recall": 0.8272,
+      "f1-score": 0.8041,
+      "support": 191.0
+    },
+    "Sports & Culture": {
+      "precision": 0.7143,
+      "recall": 0.8824,
+      "f1-score": 0.7895,
+      "support": 17.0
+    },
+    "Transport & Infrastructure": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "Travel & Tourism": {
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1-score": 0.5714,
+      "support": 5.0
+    },
+    "Utility & Sanitation": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6667,
+      "support": 4.0
+    },
+    "Women and Child": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 16.0
+    },
+    "macro avg": {
+      "precision": 0.6637,
+      "recall": 0.5836,
+      "f1-score": 0.6054,
+      "support": 679.0
+    },
+    "weighted avg": {
+      "precision": 0.7744,
+      "recall": 0.7997,
+      "f1-score": 0.784,
+      "support": 679.0
+    }
+  },
+  "multilabel_metrics": {
+    "total_rows": 3397,
+    "train_rows": 2717,
+    "test_rows": 680,
+    "num_classes": 15,
+    "classes": [
+      "Agriculture,Rural & Environment",
+      "Banking,Financial Services and Insurance",
+      "Business & Entrepreneurship",
+      "Education & Learning",
+      "Health & Wellness",
+      "Housing & Shelter",
+      "Public Safety,Law & Justice",
+      "Science, IT & Communications",
+      "Skills & Employment",
+      "Social welfare & Empowerment",
+      "Sports & Culture",
+      "Transport & Infrastructure",
+      "Travel & Tourism",
+      "Utility & Sanitation",
+      "Women and Child"
+    ],
+    "micro_f1": 0.8281,
+    "macro_f1": 0.6757,
+    "samples_f1": 0.8307,
+    "subset_accuracy": 0.6706,
+    "hamming_loss": 0.0307
+  },
+  "level_classifier_metrics": {
+    "positive_class": "Central",
+    "negative_class": "State",
+    "train_rows": 2717,
+    "test_rows": 680,
+    "accuracy": 0.9662,
+    "precision": 0.8696,
+    "recall": 0.9259,
+    "f1": 0.8969,
+    "roc_auc": 0.9935
+  }
+}

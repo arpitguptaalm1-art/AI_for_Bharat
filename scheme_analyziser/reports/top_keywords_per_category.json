@@ -1,0 +1,702 @@
+{
+  "Agriculture,Rural & Environment": [
+    {
+      "keyword": "farmers",
+      "weight": 1.9787
+    },
+    {
+      "keyword": "farmer",
+      "weight": 1.6868
+    },
+    {
+      "keyword": "agriculture",
+      "weight": 1.6279
+    },
+    {
+      "keyword": "fishermen",
+      "weight": 0.9277
+    },
+    {
+      "keyword": "land",
+      "weight": 0.9068
+    },
+    {
+      "keyword": "fish",
+      "weight": 0.9063
+    },
+    {
+      "keyword": "farming",
+      "weight": 0.762
+    },
+    {
+      "keyword": "fisheries",
+      "weight": 0.714
+    },
+    {
+      "keyword": "agricultural",
+      "weight": 0.6922
+    },
+    {
+      "keyword": "animal",
+      "weight": 0.6831
+    },
+    {
+      "keyword": "agriculture farmers",
+      "weight": 0.6381
+    },
+    {
+      "keyword": "crop",
+      "weight": 0.5936
+    }
+  ],
+  "Banking,Financial Services and Insurance": [
+    {
+      "keyword": "loan",
+      "weight": 1.3059
+    },
+    {
+      "keyword": "insurance",
+      "weight": 0.7418
+    },
+    {
+      "keyword": "insured",
+      "weight": 0.6178
+    },
+    {
+      "keyword": "rate",
+      "weight": 0.6027
+    },
+    {
+      "keyword": "purchase work",
+      "weight": 0.4999
+    },
+    {
+      "keyword": "loan scheme",
+      "weight": 0.4847
+    },
+    {
+      "keyword": "loan assistance",
+      "weight": 0.4799
+    },
+    {
+      "keyword": "group insurance",
+      "weight": 0.4499
+    },
+    {
+      "keyword": "maximum",
+      "weight": 0.449
+    },
+    {
+      "keyword": "insurance scheme",
+      "weight": 0.4404
+    },
+    {
+      "keyword": "pension yojana",
+      "weight": 0.4393
+    },
+    {
+      "keyword": "deposit",
+      "weight": 0.4366
+    }
+  ],
+  "Business & Entrepreneurship": [
+    {
+      "keyword": "business",
+      "weight": 1.0448
+    },
+    {
+      "keyword": "entrepreneurship",
+      "weight": 0.9454
+    },
+    {
+      "keyword": "industries",
+      "weight": 0.7737
+    },
+    {
+      "keyword": "industrial",
+      "weight": 0.7434
+    },
+    {
+      "keyword": "msme",
+      "weight": 0.6702
+    },
+    {
+      "keyword": "enterprise",
+      "weight": 0.6341
+    },
+    {
+      "keyword": "startup",
+      "weight": 0.6047
+    },
+    {
+      "keyword": "enterprises",
+      "weight": 0.5618
+    },
+    {
+      "keyword": "reimbursement",
+      "weight": 0.5447
+    },
+    {
+      "keyword": "start",
+      "weight": 0.5178
+    },
+    {
+      "keyword": "startups",
+      "weight": 0.5168
+    },
+    {
+      "keyword": "micro",
+      "weight": 0.5014
+    }
+  ],
+  "Education & Learning": [
+    {
+      "keyword": "student",
+      "weight": 1.4124
+    },
+    {
+      "keyword": "education",
+      "weight": 1.3947
+    },
+    {
+      "keyword": "students",
+      "weight": 1.2251
+    },
+    {
+      "keyword": "examination",
+      "weight": 0.7406
+    },
+    {
+      "keyword": "coaching",
+      "weight": 0.7131
+    },
+    {
+      "keyword": "class",
+      "weight": 0.7008
+    },
+    {
+      "keyword": "scholarship",
+      "weight": 0.6533
+    },
+    {
+      "keyword": "course",
+      "weight": 0.6343
+    },
+    {
+      "keyword": "aicte",
+      "weight": 0.5773
+    },
+    {
+      "keyword": "school",
+      "weight": 0.5633
+    },
+    {
+      "keyword": "marks",
+      "weight": 0.5566
+    },
+    {
+      "keyword": "admission",
+      "weight": 0.5416
+    }
+  ],
+  "Health & Wellness": [
+    {
+      "keyword": "treatment",
+      "weight": 1.6078
+    },
+    {
+      "keyword": "medical",
+      "weight": 1.5521
+    },
+    {
+      "keyword": "health",
+      "weight": 1.4908
+    },
+    {
+      "keyword": "hospital",
+      "weight": 1.2499
+    },
+    {
+      "keyword": "care",
+      "weight": 0.9831
+    },
+    {
+      "keyword": "medical assistance",
+      "weight": 0.9561
+    },
+    {
+      "keyword": "patients",
+      "weight": 0.9074
+    },
+    {
+      "keyword": "diseases",
+      "weight": 0.8755
+    },
+    {
+      "keyword": "cancer",
+      "weight": 0.8746
+    },
+    {
+      "keyword": "suffering",
+      "weight": 0.8409
+    },
+    {
+      "keyword": "hospitals",
+      "weight": 0.7378
+    },
+    {
+      "keyword": "pregnancy",
+      "weight": 0.6864
+    }
+  ],
+  "Housing & Shelter": [
+    {
+      "keyword": "housing",
+      "weight": 2.3095
+    },
+    {
+      "keyword": "house",
+      "weight": 1.6751
+    },
+    {
+      "keyword": "shelter",
+      "weight": 1.1509
+    },
+    {
+      "keyword": "houses",
+      "weight": 1.0479
+    },
+    {
+      "keyword": "hostel",
+      "weight": 0.8677
+    },
+    {
+      "keyword": "house construction",
+      "weight": 0.8436
+    },
+    {
+      "keyword": "housing scheme",
+      "weight": 0.765
+    },
+    {
+      "keyword": "construction house",
+      "weight": 0.7393
+    },
+    {
+      "keyword": "awas",
+      "weight": 0.7334
+    },
+    {
+      "keyword": "construction",
+      "weight": 0.7107
+    },
+    {
+      "keyword": "accommodation",
+      "weight": 0.5994
+    },
+    {
+      "keyword": "housing assistance",
+      "weight": 0.5901
+    }
+  ],
+  "Science, IT & Communications": [
+    {
+      "keyword": "serb",
+      "weight": 0.9975
+    },
+    {
+      "keyword": "scientists",
+      "weight": 0.6798
+    },
+    {
+      "keyword": "young",
+      "weight": 0.6321
+    },
+    {
+      "keyword": "science",
+      "weight": 0.6124
+    },
+    {
+      "keyword": "scientific",
+      "weight": 0.5837
+    },
+    {
+      "keyword": "research",
+      "weight": 0.5712
+    },
+    {
+      "keyword": "information publicity",
+      "weight": 0.5524
+    },
+    {
+      "keyword": "science technology",
+      "weight": 0.5509
+    },
+    {
+      "keyword": "science engineering",
+      "weight": 0.528
+    },
+    {
+      "keyword": "engineering",
+      "weight": 0.4604
+    },
+    {
+      "keyword": "endorsement",
+      "weight": 0.4532
+    },
+    {
+      "keyword": "publicity",
+      "weight": 0.4307
+    }
+  ],
+  "Skills & Employment": [
+    {
+      "keyword": "training",
+      "weight": 1.4671
+    },
+    {
+      "keyword": "skill",
+      "weight": 1.4407
+    },
+    {
+      "keyword": "employment",
+      "weight": 0.8108
+    },
+    {
+      "keyword": "artists",
+      "weight": 0.7131
+    },
+    {
+      "keyword": "skill development",
+      "weight": 0.6836
+    },
+    {
+      "keyword": "job",
+      "weight": 0.6491
+    },
+    {
+      "keyword": "handicrafts",
+      "weight": 0.6408
+    },
+    {
+      "keyword": "trainees",
+      "weight": 0.6243
+    },
+    {
+      "keyword": "training skill",
+      "weight": 0.612
+    },
+    {
+      "keyword": "skill training",
+      "weight": 0.5713
+    },
+    {
+      "keyword": "development",
+      "weight": 0.5655
+    },
+    {
+      "keyword": "craft",
+      "weight": 0.5448
+    }
+  ],
+  "Social welfare & Empowerment": [
+    {
+      "keyword": "marriage",
+      "weight": 1.1122
+    },
+    {
+      "keyword": "social",
+      "weight": 0.9613
+    },
+    {
+      "keyword": "social welfare",
+      "weight": 0.9151
+    },
+    {
+      "keyword": "death",
+      "weight": 0.8159
+    },
+    {
+      "keyword": "pension",
+      "weight": 0.7571
+    },
+    {
+      "keyword": "welfare",
+      "weight": 0.7449
+    },
+    {
+      "keyword": "deceased",
+      "weight": 0.6074
+    },
+    {
+      "keyword": "disability",
+      "weight": 0.5483
+    },
+    {
+      "keyword": "worker",
+      "weight": 0.5415
+    },
+    {
+      "keyword": "funeral",
+      "weight": 0.5388
+    },
+    {
+      "keyword": "persons",
+      "weight": 0.5201
+    },
+    {
+      "keyword": "empowerment",
+      "weight": 0.4908
+    }
+  ],
+  "Sports & Culture": [
+    {
+      "keyword": "sports",
+      "weight": 1.6333
+    },
+    {
+      "keyword": "culture",
+      "weight": 1.4378
+    },
+    {
+      "keyword": "cultural",
+      "weight": 1.1104
+    },
+    {
+      "keyword": "dance",
+      "weight": 0.815
+    },
+    {
+      "keyword": "art culture",
+      "weight": 0.761
+    },
+    {
+      "keyword": "artists",
+      "weight": 0.7108
+    },
+    {
+      "keyword": "athletes",
+      "weight": 0.6533
+    },
+    {
+      "keyword": "competitions",
+      "weight": 0.6366
+    },
+    {
+      "keyword": "games",
+      "weight": 0.635
+    },
+    {
+      "keyword": "art",
+      "weight": 0.6094
+    },
+    {
+      "keyword": "competition",
+      "weight": 0.5897
+    },
+    {
+      "keyword": "arts",
+      "weight": 0.5598
+    }
+  ],
+  "Transport & Infrastructure": [
+    {
+      "keyword": "vehicle",
+      "weight": 0.859
+    },
+    {
+      "keyword": "transport",
+      "weight": 0.8256
+    },
+    {
+      "keyword": "road",
+      "weight": 0.6787
+    },
+    {
+      "keyword": "cycle",
+      "weight": 0.6186
+    },
+    {
+      "keyword": "infrastructure",
+      "weight": 0.5523
+    },
+    {
+      "keyword": "drive",
+      "weight": 0.5034
+    },
+    {
+      "keyword": "urban",
+      "weight": 0.477
+    },
+    {
+      "keyword": "asangathit",
+      "weight": 0.4753
+    },
+    {
+      "keyword": "cycle sahayata",
+      "weight": 0.4735
+    },
+    {
+      "keyword": "buildings",
+      "weight": 0.4522
+    },
+    {
+      "keyword": "travel",
+      "weight": 0.44
+    },
+    {
+      "keyword": "repairs",
+      "weight": 0.4334
+    }
+  ],
+  "Travel & Tourism": [
+    {
+      "keyword": "tourism",
+      "weight": 1.377
+    },
+    {
+      "keyword": "yatra",
+      "weight": 0.7104
+    },
+    {
+      "keyword": "pilgrim",
+      "weight": 0.6327
+    },
+    {
+      "keyword": "travel",
+      "weight": 0.5713
+    },
+    {
+      "keyword": "department tourism",
+      "weight": 0.5625
+    },
+    {
+      "keyword": "operators",
+      "weight": 0.5543
+    },
+    {
+      "keyword": "tourist",
+      "weight": 0.5409
+    },
+    {
+      "keyword": "bus",
+      "weight": 0.5319
+    },
+    {
+      "keyword": "pass",
+      "weight": 0.4828
+    },
+    {
+      "keyword": "pilgrims",
+      "weight": 0.4727
+    },
+    {
+      "keyword": "bus pass",
+      "weight": 0.4568
+    },
+    {
+      "keyword": "sahib",
+      "weight": 0.4549
+    }
+  ],
+  "Utility & Sanitation": [
+    {
+      "keyword": "lpg",
+      "weight": 0.7921
+    },
+    {
+      "keyword": "consumers",
+      "weight": 0.7102
+    },
+    {
+      "keyword": "sanitation",
+      "weight": 0.6885
+    },
+    {
+      "keyword": "energy",
+      "weight": 0.5698
+    },
+    {
+      "keyword": "burial",
+      "weight": 0.5653
+    },
+    {
+      "keyword": "cylinder",
+      "weight": 0.4704
+    },
+    {
+      "keyword": "gas",
+      "weight": 0.4651
+    },
+    {
+      "keyword": "electricity",
+      "weight": 0.4485
+    },
+    {
+      "keyword": "ensures",
+      "weight": 0.4365
+    },
+    {
+      "keyword": "panchayats",
+      "weight": 0.4354
+    },
+    {
+      "keyword": "household",
+      "weight": 0.4333
+    },
+    {
+      "keyword": "connection",
+      "weight": 0.4199
+    }
+  ],
+  "Women and Child": [
+    {
+      "keyword": "women",
+      "weight": 1.4311
+    },
+    {
+      "keyword": "woman",
+      "weight": 0.901
+    },
+    {
+      "keyword": "child",
+      "weight": 0.6784
+    },
+    {
+      "keyword": "maternity",
+      "weight": 0.6538
+    },
+    {
+      "keyword": "violence",
+      "weight": 0.5871
+    },
+    {
+      "keyword": "women self",
+      "weight": 0.5761
+    },
+    {
+      "keyword": "pregnant",
+      "weight": 0.5758
+    },
+    {
+      "keyword": "assistance women",
+      "weight": 0.5327
+    },
+    {
+      "keyword": "acid",
+      "weight": 0.5226
+    },
+    {
+      "keyword": "girl",
+      "weight": 0.5062
+    },
+    {
+      "keyword": "self reliant",
+      "weight": 0.4852
+    },
+    {
+      "keyword": "adolescent",
+      "weight": 0.4814
+    }
+  ]
+}

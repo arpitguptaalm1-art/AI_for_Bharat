@@ -1,0 +1,126 @@
+{
+  "trained_at_utc": "2026-12-28T15:15:08.390591+00:00",
+  "random_state": 42,
+  "test_size": 0.2,
+  "cv_folds": 5,
+  "input_columns": [
+    "combined_text",
+    "level",
+    "name_word_count",
+    "details_word_count",
+    "benefits_word_count",
+    "eligibility_word_count",
+    "application_word_count",
+    "documents_word_count",
+    "tag_count",
+    "has_monetary_amount",
+    "has_percentage_benefit",
+    "application_step_count",
+    "mentions_online_apply",
+    "mentions_scholarship",
+    "mentions_pension",
+    "mentions_subsidy_loan"
+  ],
+  "numeric_features": [
+    "name_word_count",
+    "details_word_count",
+    "benefits_word_count",
+    "eligibility_word_count",
+    "application_word_count",
+    "documents_word_count",
+    "tag_count",
+    "has_monetary_amount",
+    "has_percentage_benefit",
+    "application_step_count",
+    "mentions_online_apply",
+    "mentions_scholarship",
+    "mentions_pension",
+    "mentions_subsidy_loan"
+  ],
+  "categorical_features": [
+    "level"
+  ],
+  "primary_classes": [
+    "Agriculture,Rural & Environment",
+    "Banking,Financial Services and Insurance",
+    "Business & Entrepreneurship",
+    "Education & Learning",
+    "Health & Wellness",
+    "Housing & Shelter",
+    "Science, IT & Communications",
+    "Skills & Employment",
+    "Social welfare & Empowerment",
+    "Sports & Culture",
+    "Transport & Infrastructure",
+    "Travel & Tourism",
+    "Utility & Sanitation",
+    "Women and Child"
+  ],
+  "primary_train_rows": 2715,
+  "primary_test_rows": 679,
+  "primary_tuning": {
+    "winner_name": "Tuned LinearSVC (Calibrated)",
+    "winner_best_params": {
+      "clf__C": 0.5,
+      "prep__text__max_features": 15000,
+      "prep__text__ngram_range": [
+        1,
+        2
+      ]
+    },
+    "winner_grid_cv_macro_f1": 0.642,
+    "svc_grid_best_cv_macro_f1": 0.642,
+    "lr_grid_best_cv_macro_f1": 0.6249,
+    "svc_best_params": {
+      "clf__C": 0.5,
+      "prep__text__max_features": 15000,
+      "prep__text__ngram_range": [
+        1,
+        2
+      ]
+    },
+    "lr_best_params": {
+      "clf__C": 3.0,
+      "prep__text__max_features": 15000
+    }
+  },
+  "multilabel_metrics": {
+    "total_rows": 3397,
+    "train_rows": 2717,
+    "test_rows": 680,
+    "num_classes": 15,
+    "classes": [
+      "Agriculture,Rural & Environment",
+      "Banking,Financial Services and Insurance",
+      "Business & Entrepreneurship",
+      "Education & Learning",
+      "Health & Wellness",
+      "Housing & Shelter",
+      "Public Safety,Law & Justice",
+      "Science, IT & Communications",
+      "Skills & Employment",
+      "Social welfare & Empowerment",
+      "Sports & Culture",
+      "Transport & Infrastructure",
+      "Travel & Tourism",
+      "Utility & Sanitation",
+      "Women and Child"
+    ],
+    "micro_f1": 0.8281,
+    "macro_f1": 0.6757,
+    "samples_f1": 0.8307,
+    "subset_accuracy": 0.6706,
+    "hamming_loss": 0.0307
+  },
+  "level_classifier_metrics": {
+    "positive_class": "Central",
+    "negative_class": "State",
+    "train_rows": 2717,
+    "test_rows": 680,
+    "accuracy": 0.9662,
+    "precision": 0.8696,
+    "recall": 0.9259,
+    "f1": 0.8969,
+    "roc_auc": 0.9935
+  }
+}

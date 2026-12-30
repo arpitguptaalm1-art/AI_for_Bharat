@@ -84,7 +84,7 @@
 <body>
   <div class="container">
     <h1>AI for Bharat — Multilingual Voice Agent</h1>
-    <p class="subtitle">Speak into your microphone (Hindi, English, or regional languages) or type a query to test the full ML pipeline live.</p>
+    <p class="subtitle">Speak into your microphone (Hindi, English, or regional languages) or type a query to test the full ML pipeline live. <a id="schemesLink" href="/schemes" style="color:#38bdf8;text-decoration:none;font-weight:600;margin-left:8px;">Open Scheme Analyziser →</a></p>
 
     <div class="badges" id="statusBadges">
       <span class="badge">Loading backend status...</span>
@@ -161,6 +161,8 @@
     const traceBox = document.getElementById("traceBox");
     const statusBadges = document.getElementById("statusBadges");
     const API_BASE = window.location.protocol === "file:" ? "http://localhost:8000" : "";
+    const schemesLink = document.getElementById("schemesLink");
+    if (schemesLink) schemesLink.href = `${API_BASE}/schemes`;
 
     let recognition = null;
     let isListening = false;

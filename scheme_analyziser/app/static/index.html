@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchemeSense ML — Indian Government Schemes Classifier</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">SS</div>
+        <div>
+          <h1>SchemeSense ML</h1>
+          <p class="subtitle">Indian Government Schemes • End-to-End Classification Dashboard</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="status-pill" id="modelStatus">
+          <span class="dot"></span> Loading models…
+        </span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab active" data-tab="predict" role="tab" aria-selected="true">Predict Scheme</button>
+      <button class="tab" data-tab="analytics" role="tab" aria-selected="false">Model Analytics</button>
+      <button class="tab" data-tab="keywords" role="tab" aria-selected="false">Keywords &amp; Errors</button>
+      <button class="tab" data-tab="pipeline" role="tab" aria-selected="false">Pipeline &amp; Repo</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: PREDICT -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="preset-bar">
+        <span class="preset-label">Quick Try:</span>
+        <button class="preset-btn" data-preset="scholarship">Education Scholarship</button>
+        <button class="preset-btn" data-preset="health">Health Insurance (PM-JAY)</button>
+        <button class="preset-btn" data-preset="farmer">Farmer Crop Relief</button>
+        <button class="preset-btn" data-preset="women">Women MSME Loan</button>
+      </div>
+
+      <div class="predict-grid">
+        <!-- Input Form -->
+        <div class="card">
+          <div class="card-head">
+            <h2>Enter Scheme Details</h2>
+            <button type="button" class="ghost-btn" id="clearFormBtn">Clear</button>
+          </div>
+          <form id="predictForm">
+            <div class="field">
+              <label for="scheme_name">Scheme Name <span class="req">*</span></label>
+              <input id="scheme_name" name="scheme_name" type="text" required
+                placeholder="e.g., Post Matric Scholarship for SC Students" />
+            </div>
+
+            <div class="field">
+              <label for="details">Details / Overview <span class="req">*</span></label>
+              <textarea id="details" name="details" rows="4" required
+                placeholder="Describe who launched the scheme and what problem it solves…"></textarea>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="benefits">Benefits</label>
+                <textarea id="benefits" name="benefits" rows="2"
+                  placeholder="e.g., Rs 15,000 per year scholarship"></textarea>
+              </div>
+              <div class="field">
+                <label for="eligibility">Eligibility</label>
+                <textarea id="eligibility" name="eligibility" rows="2"
+                  placeholder="e.g., SC students with family income &lt; Rs 2.5L"></textarea>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="tags">Tags (comma-separated)</label>
+                <input id="tags" name="tags" type="text"
+                  placeholder="e.g., Scholarship, Education, Student" />
+              </div>
+              <div class="field">
+                <label>Scheme Level (Input Feature)</label>
+                <div class="segmented" role="group" aria-label="Scheme level">
+                  <button type="button" class="seg-btn active" data-level="State">State</button>
+                  <button type="button" class="seg-btn" data-level="Central">Central</button>
+                </div>
+                <input type="hidden" id="level" name="level" value="State" />
+              </div>
+            </div>
+
+            <details class="optional-fields">
+              <summary>Optional: Application Process &amp; Required Documents</summary>
+              <div class="optional-body">
+                <div class="field">
+                  <label for="application">Application Process</label>
+                  <textarea id="application" name="application" rows="2"
+                    placeholder="Step 1: Visit official portal and register…"></textarea>
+                </div>
+                <div class="field">
+                  <label for="documents">Documents Required</label>
+                  <textarea id="documents" name="documents" rows="2"
+                    placeholder="Aadhaar card, Income certificate, Bank passbook…"></textarea>
+                </div>
+              </div>
+            </details>
+
+            <button type="submit" class="primary-btn" id="submitBtn">
+              Classify Scheme
+            </button>
+          </form>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="results-col">
+          <div class="card result-card" id="resultCard">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">✨</div>
+              <h3>Ready to Predict</h3>
+              <p>Upar kisi <strong>Quick Try</strong> button par click karein ya apni scheme details daal kar <strong>Classify Scheme</strong> dabayein.</p>
+            </div>
+
+            <div id="resultContent" class="hidden">
+              <div class="result-top">
+                <span class="micro-label">Predicted Primary Category</span>
+                <div class="hero-cat" id="resPrimary">—</div>
+                <div class="hero-conf">Confidence: <strong id="resConfidence">—</strong></div>
+              </div>
+
+              <div class="section-block">
+                <span class="micro-label">Multi-Label Categories (All 15-Class Model)</span>
+                <div class="chip-list" id="resMultilabel"></div>
+              </div>
+
+              <div class="section-block">
+                <span class="micro-label">Top-5 Category Probabilities</span>
+                <div class="prob-bars" id="resProbBars"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="level-head">
+                  <span class="micro-label">Predicted Scheme Level (Text-Only Model)</span>
+                  <span class="level-pill" id="resLevelPill">—</span>
+                </div>
+                <div class="level-meter">
+                  <div class="level-fill" id="resLevelFill"></div>
+                </div>
+                <div class="level-labels">
+                  <span>State: <strong id="resStateProb">—</strong></span>
+                  <span>Central: <strong id="resCentralProb">—</strong></span>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <span class="micro-label">Engineered Signals Detected</span>
+                <div class="chip-list" id="resSignals"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card history-card hidden" id="historyCard">
+            <div class="card-head">
+              <h3>Recent Predictions</h3>
+              <button type="button" class="ghost-btn" id="clearHistoryBtn">Clear</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANALYTICS -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Model Comparison (5-Fold Stratified Cross-Validation)</h2>
+          <span class="pill-note">Primary selection metric: Macro-F1</span>
+        </div>
+        <div class="table-wrap">
+          <table id="comparisonTable">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>CV Accuracy</th>
+                <th>CV Macro-F1</th>
+                <th>Test Accuracy</th>
+                <th>Test Macro-F1</th>
+                <th>Test Weighted-F1</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Model Comparison Chart</h3>
+          <img src="/api/figures/model_comparison.svg" alt="Model comparison chart" />
+        </div>
+        <div class="card chart-card">
+          <h3>Data Cleaning Impact</h3>
+          <img src="/api/figures/cleaning_summary.svg" alt="Data cleaning summary chart" />
+        </div>
+        <div class="card chart-card full-span">
+          <h3>Primary Category Distribution (15 Canonical Categories)</h3>
+          <img src="/api/figures/category_distribution.svg" alt="Category distribution chart" />
+        </div>
+        <div class="card chart-card full-span">
+          <h3>Normalized Confusion Matrix (Unseen 20% Test Set)</h3>
+          <img src="/api/figures/confusion_matrix.svg" alt="Normalized confusion matrix" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KEYWORDS & ERRORS -->
+    <section id="tab-keywords" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Top Learned TF-IDF Keywords per Category</h2>
+          <select id="categorySelect" class="select-input" aria-label="Select category"></select>
+        </div>
+        <p class="card-desc">Ye woh top words hain jinko model ne training ke dauran is category ki sabse strong pehchaan ke roop me seekha.</p>
+        <div id="keywordBars" class="kw-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Sample Error Analysis (Unseen Test Set)</h2>
+          <span class="pill-note" id="errorCountPill">Loading…</span>
+        </div>
+        <p class="card-desc">Dhyan se dekhein — zyada tar "errors" actual me <strong>multi-label schemes</strong> hain jahan model ne scheme ki dusri valid category predict kar di!</p>
+        <div class="table-wrap">
+          <table id="errorTable">
+            <thead>
+              <tr>
+                <th>Scheme Name</th>
+                <th>True Full Categories</th>
+                <th>Primary Label</th>
+                <th>Predicted</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PIPELINE & REPO -->
+    <section id="tab-pipeline" class="tab-panel">
+      <div class="card">
+        <h2>End-to-End ML Pipeline Steps</h2>
+        <div class="timeline">
+          <div class="step-item">
+            <div class="step-num">1–2</div>
+            <div>
+              <h3>Data Audit &amp; Cleaning (<code>src/data_cleaning.py</code>)</h3>
+              <p>Dropped empty <code>Unnamed: 9</code> column, removed 3 exact duplicates (3,400 → 3,397), cleaned 5,045 BOM chars, 12 HTML tags, 729 URLs, and accurately parsed all 15 canonical categories (preserving internal commas).</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Feature Engineering (<code>src/feature_engineering.py</code>)</h3>
+              <p>Created weighted <code>combined_text</code> (title &amp; tags 2×), structural word counts, step count, and binary flags (<code>₹</code> monetary amount, scholarship, pension, subsidy/loan, online apply) — zero target leakage.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Stratified Train / Test Split (<code>src/split_data.py</code>)</h3>
+              <p>80% Train (2,715 rows) / 20% unseen Test (679 rows) with <code>random_state=42</code>. Ultra-rare <code>Public Safety,Law &amp; Justice</code> (3 primary rows) kept inside Multi-Label model &amp; <code>cleaned_schemes.csv</code>.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">5–6</div>
+            <div>
+              <h3>Training, 5-Fold CV &amp; Tuning (<code>src/train.py</code>)</h3>
+              <p>Leak-free <code>ColumnTransformer</code> + <code>Pipeline</code> comparing 5 models, <code>GridSearchCV</code> tuning, plus Multi-Label (15 classes) and State vs Central classifiers saved as <code>.joblib</code> artifacts.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">7</div>
+            <div>
+              <h3>Evaluation, Error Analysis &amp; Charts (<code>src/evaluate.py</code>)</h3>
+              <p>Generated classification report, confusion matrix, top keywords per category, error analysis CSV, and 4 offline SVG visualizations.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">8</div>
+            <div>
+              <h3>Inference CLI &amp; FastAPI Web UI (<code>src/predict.py</code>, <code>app/main.py</code>)</h3>
+              <p>Preloads all trained models once at startup for instant real-time predictions via both terminal CLI and this dashboard UI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Git Repository Structure</h2>
+        <pre class="tree-box">scheme_analyziser/
+├── app/
+│   ├── main.py                     # FastAPI backend API
+│   └── static/                     # Responsive dashboard UI (HTML/CSS/JS)
+├── data/
+│   ├── raw/updated_data.csv        # Untouched original dataset
+│   └── processed/                  # cleaned_schemes.csv, train.csv, test.csv
+├── src/                            # Modular ML steps 1–8
+├── models/                         # Saved .joblib pipelines &amp; metadata.json
+├── reports/                        # Metrics, CSVs, error analysis &amp; SVG figures
+├── tests/test_pipeline.py          # Automated pytest suite (5/5 passing)
+├── config.py                       # Central configuration
+├── requirements.txt                # Dependencies
+├── start_ui.bat                    # One-click Windows UI launcher
+└── README.md                       # Complete documentation</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    SchemeSense ML • Trained on 3,397 cleaned Indian Government Schemes • FastAPI + scikit-learn
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

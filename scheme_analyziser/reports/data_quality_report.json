@@ -1,0 +1,203 @@
+{
+  "before_cleaning": {
+    "rows": 3400,
+    "columns": 11,
+    "column_names": [
+      "scheme_name",
+      "slug",
+      "details",
+      "benefits",
+      "eligibility",
+      "application",
+      "documents",
+      "level",
+      "schemeCategory",
+      "Unnamed: 9",
+      "tags"
+    ],
+    "unnamed_empty_columns": [
+      "Unnamed: 9"
+    ],
+    "exact_duplicate_rows": 3,
+    "duplicate_scheme_names": 3,
+    "duplicate_slugs": 3,
+    "null_counts": {
+      "scheme_name": 0,
+      "slug": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 2,
+      "documents": 11,
+      "level": 0,
+      "schemeCategory": 0,
+      "Unnamed: 9": 3400,
+      "tags": 29
+    },
+    "bom_char_rows": {
+      "scheme_name": 0,
+      "details": 868,
+      "benefits": 925,
+      "eligibility": 692,
+      "application": 1756,
+      "documents": 804,
+      "tags": 0
+    },
+    "html_tag_rows": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 1,
+      "eligibility": 2,
+      "application": 7,
+      "documents": 2,
+      "tags": 0
+    },
+    "url_rows": {
+      "scheme_name": 0,
+      "details": 14,
+      "benefits": 4,
+      "eligibility": 13,
+      "application": 674,
+      "documents": 24,
+      "tags": 0
+    },
+    "hidden_empty_after_bom_strip": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 2,
+      "documents": 2,
+      "tags": 0
+    }
+  },
+  "actions_taken": {
+    "dropped_empty_columns": [
+      "Unnamed: 9"
+    ],
+    "exact_duplicates_removed": 3,
+    "post_clean_name_slug_duplicates_removed": 0,
+    "invalid_target_rows_removed": 0,
+    "unparsed_category_tokens": [],
+    "bom_rows_cleaned_total": 5045,
+    "html_rows_cleaned_total": 12,
+    "url_rows_cleaned_total": 729
+  },
+  "after_cleaning": {
+    "rows": 3397,
+    "columns": 20,
+    "column_names": [
+      "scheme_name",
+      "slug",
+      "details",
+      "benefits",
+      "eligibility",
+      "application",
+      "documents",
+      "level",
+      "schemeCategory",
+      "tags",
+      "is_scheme_name_missing",
+      "is_details_missing",
+      "is_benefits_missing",
+      "is_eligibility_missing",
+      "is_application_missing",
+      "is_documents_missing",
+      "is_tags_missing",
+      "category_list_str",
+      "primary_category",
+      "num_categories"
+    ],
+    "unnamed_empty_columns": [],
+    "exact_duplicate_rows": 0,
+    "duplicate_scheme_names": 0,
+    "duplicate_slugs": 0,
+    "null_counts": {
+      "scheme_name": 0,
+      "slug": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 0,
+      "documents": 0,
+      "level": 0,
+      "schemeCategory": 0,
+      "tags": 0,
+      "is_scheme_name_missing": 0,
+      "is_details_missing": 0,
+      "is_benefits_missing": 0,
+      "is_eligibility_missing": 0,
+      "is_application_missing": 0,
+      "is_documents_missing": 0,
+      "is_tags_missing": 0,
+      "category_list_str": 0,
+      "primary_category": 0,
+      "num_categories": 0
+    },
+    "bom_char_rows": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 0,
+      "documents": 0,
+      "tags": 0
+    },
+    "html_tag_rows": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 0,
+      "documents": 0,
+      "tags": 0
+    },
+    "url_rows": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 0,
+      "documents": 0,
+      "tags": 0
+    },
+    "hidden_empty_after_bom_strip": {
+      "scheme_name": 0,
+      "details": 0,
+      "benefits": 0,
+      "eligibility": 0,
+      "application": 4,
+      "documents": 13,
+      "tags": 29
+    }
+  },
+  "primary_category_distribution": {
+    "Social welfare & Empowerment": 954,
+    "Education & Learning": 749,
+    "Agriculture,Rural & Environment": 449,
+    "Business & Entrepreneurship": 419,
+    "Health & Wellness": 163,
+    "Skills & Employment": 152,
+    "Banking,Financial Services and Insurance": 151,
+    "Sports & Culture": 83,
+    "Women and Child": 81,
+    "Housing & Shelter": 71,
+    "Science, IT & Communications": 44,
+    "Transport & Infrastructure": 31,
+    "Travel & Tourism": 25,
+    "Utility & Sanitation": 22,
+    "Public Safety,Law & Justice": 3
+  },
+  "level_distribution": {
+    "State": 2856,
+    "Central": 541
+  },
+  "multi_label_count_distribution": {
+    "1": 2354,
+    "2": 903,
+    "3": 120,
+    "4": 16,
+    "5": 2,
+    "6": 2
+  }
+}

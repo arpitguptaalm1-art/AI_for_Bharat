@@ -10,6 +10,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.schemas import (
@@ -20,6 +22,7 @@ from app.schemas import (
 )
 from app.services.ai4bharat_models import AI4BharatModelSuite
 from app.services.orchestrator import AgentOrchestrator
+from app.services.scheme_analyzer import SchemeAnalyzerService
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -29,6 +32,25 @@ logger = logging.getLogger(__name__)
 
 orchestrator = AgentOrchestrator(settings)
 model_suite = AI4BharatModelSuite(settings)
+scheme_analyzer = SchemeAnalyzerService()
+
+ALLOWED_FIGURES = {
+    "cleaning_summary.svg",
+    "category_distribution.svg",
+    "model_comparison.svg",
+    "confusion_matrix.svg",
+}
+
+
+class SchemePredictRequest(BaseModel):
+    scheme_name: str = Field(..., min_length=2, description="Scheme title")
+    details: str = Field(..., min_length=5, description="Scheme overview/details")
+    benefits: str = ""
+    eligibility: str = ""
+    application: str = ""
+    documents: str = ""
+    tags: str = ""
+    level: str = "State"
 
 
 @asynccontextmanager
@@ -61,12 +83,16 @@ app.add_middleware(
 
 DEMO_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
 
+if scheme_analyzer.static_dir.exists():
+    app.mount("/static", StaticFiles(directory=str(scheme_analyzer.static_dir)), name="scheme_static")
+
 
 @app.get("/", tags=["system"])
 async def root() -> dict[str, str]:
     return {
         "service": settings.app_name,
-        "demo_ui": "/demo",
+        "voice_demo_ui": "/demo",
+        "scheme_analyzer_ui": "/schemes",
         "docs": "/docs",
         "health": "/health",
         "ready": "/ready",
@@ -79,6 +105,65 @@ async def demo_ui() -> FileResponse:
     return FileResponse(DEMO_HTML_PATH, media_type="text/html")
 
 
+@app.get("/schemes", tags=["scheme_analyzer"])
+async def schemes_ui() -> FileResponse:
+    """Scheme Analyziser dashboard UI powered by the 3,397-scheme trained ML pipeline."""
+    index_path = scheme_analyzer.static_dir / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Scheme Analyziser UI not found.")
+    return FileResponse(index_path, media_type="text/html")
+
+
+@app.get("/api/health", tags=["scheme_analyzer"])
+async def schemes_health() -> dict[str, object]:
+    st = scheme_analyzer.status()
+    return {
+        "status": "ok" if st["loaded"] else "degraded",
+        "models_loaded": st["loaded"],
+        "primary_classes": st["primary_classes"],
+    }
+
+
+@app.post("/api/predict", tags=["scheme_analyzer"])
+@app.post("/api/v1/schemes/analyze", tags=["scheme_analyzer"])
+async def schemes_predict(req: SchemePredictRequest) -> dict[str, object]:
+    if not scheme_analyzer.loaded:
+        raise HTTPException(status_code=503, detail=scheme_analyzer.load_error or "Scheme models unavailable.")
+    return scheme_analyzer.analyze(
+        scheme_name=req.scheme_name,
+        details=req.details,
+        benefits=req.benefits,
+        eligibility=req.eligibility,
+        application=req.application,
+        documents=req.documents,
+        tags=req.tags,
+        level=req.level,
+    )
+
+
+@app.get("/api/overview", tags=["scheme_analyzer"])
+@app.get("/api/v1/schemes/overview", tags=["scheme_analyzer"])
+async def schemes_overview() -> dict[str, object]:
+    if not scheme_analyzer.loaded:
+        raise HTTPException(status_code=503, detail=scheme_analyzer.load_error or "Scheme reports unavailable.")
+    return scheme_analyzer.get_overview()
+
+
+@app.get("/api/sample-errors", tags=["scheme_analyzer"])
+async def schemes_sample_errors(limit: int = 25) -> dict[str, object]:
+    return scheme_analyzer.get_sample_errors(limit=limit)
+
+
+@app.get("/api/figures/{filename}", tags=["scheme_analyzer"])
+async def schemes_figure(filename: str) -> FileResponse:
+    if filename not in ALLOWED_FIGURES:
+        raise HTTPException(status_code=404, detail="Chart not found")
+    path = scheme_analyzer.figures_dir / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Chart file missing")
+    return FileResponse(path, media_type="image/svg+xml")
+
+
 @app.get("/health", response_model=HealthResponse, tags=["system"])
 async def health() -> HealthResponse:
     return HealthResponse(
@@ -86,7 +171,7 @@ async def health() -> HealthResponse:
         app_name=settings.app_name,
         env=settings.app_env,
         external_mode=settings.external_mode,
-        models_loaded=orchestrator.models_status(),
+        models_loaded={**orchestrator.models_status(), "scheme_analyzer": scheme_analyzer.loaded},
         services={
             "bhashini_asr_tts": orchestrator.bhashini.mode,
             "llm": orchestrator.llm.mode,
@@ -170,6 +255,7 @@ async def get_registry() -> dict[str, object]:
 
 @app.post("/api/v1/admin/reload", tags=["admin"])
 async def reload_artifacts() -> dict[str, object]:
-    """Hot-reload newly trained ML artifacts without restarting the backend."""
+    """Hot-reload newly trained ML artifacts (both voice agent and scheme_analyziser)."""
     status = orchestrator.reload_models()
+    status["scheme_analyzer"] = scheme_analyzer.reload()
     return {"reloaded": status, "metrics": orchestrator.load_metrics_summary()}
