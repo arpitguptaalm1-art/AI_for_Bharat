@@ -5,9 +5,11 @@ from __future__ import annotations
 import importlib
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote_plus
 
 import joblib
 import numpy as np
@@ -149,6 +151,16 @@ class SchemeAnalyzerService:
             "application_step_count": int(first_row["application_step_count"]),
         }
 
+        enrichment = self._enrich_scheme_details(
+            scheme_name=scheme_name,
+            details=details,
+            documents=documents,
+            benefits=benefits,
+            eligibility=eligibility,
+            application=application,
+            primary_category=primary_pred,
+        )
+
         return {
             "scheme_name": scheme_name.strip(),
             "predicted_primary_category": primary_pred,
@@ -159,6 +171,183 @@ class SchemeAnalyzerService:
             "central_probability": round(central_prob, 4),
             "state_probability": round(1.0 - central_prob, 4),
             "signals": signals,
+            **enrichment,
+        }
+
+    def _load_schemes_df(self) -> pd.DataFrame:
+        if hasattr(self, "_schemes_df") and self._schemes_df is not None:
+            return self._schemes_df
+        csv_path = self.scheme_dir / "data" / "processed" / "cleaned_schemes.csv"
+        if not csv_path.exists():
+            return pd.DataFrame()
+        cols = [
+            "scheme_name",
+            "slug",
+            "details",
+            "benefits",
+            "eligibility",
+            "application",
+            "documents",
+            "level",
+            "primary_category",
+            "category_list_str",
+            "tags",
+        ]
+        self._schemes_df = pd.read_csv(csv_path, usecols=lambda c: c in cols).fillna("")
+        return self._schemes_df
+
+    def _load_raw_url_map(self) -> dict[str, str]:
+        if hasattr(self, "_raw_url_map") and self._raw_url_map is not None:
+            return self._raw_url_map
+        raw_path = self.scheme_dir / "data" / "raw" / "updated_data.csv"
+        url_map: dict[str, str] = {}
+        if raw_path.exists():
+            try:
+                raw_df = pd.read_csv(raw_path, usecols=lambda c: c in {"slug", "application", "details"}).fillna("")
+                url_re = re.compile(r"https?://[^\s)\],\"'<>]+")
+                for _, r in raw_df.iterrows():
+                    slug = str(r.get("slug", "")).strip()
+                    if not slug:
+                        continue
+                    blob = f"{r.get('application', '')} {r.get('details', '')}"
+                    matches = url_re.findall(blob)
+                    gov_url = next((m for m in matches if ".gov.in" in m or ".nic.in" in m), None)
+                    url_map[slug] = gov_url or (matches[0] if matches else "")
+            except Exception as exc:
+                logger.warning("Could not extract raw URLs: %s", exc)
+        self._raw_url_map = url_map
+        return url_map
+
+    @staticmethod
+    def _split_documents(raw_docs: str) -> list[str]:
+        if not raw_docs or not raw_docs.strip():
+            return []
+        text = raw_docs.strip()
+        # Split on newlines, semicolons, bullets, numbered markers ("1.", "2)"), or clean commas
+        parts = re.split(r"(?:\r?\n|;|•|●|\s+\d+[\.)]\s+|^\d+[\.)]\s+)", text)
+        if len(parts) <= 1 and "," in text:
+            parts = text.split(",")
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for p in parts:
+            item = re.sub(r"^(?:[-*•–\d.)\s]+)", "", p).strip(" .:")
+            if len(item) < 3 or len(item) > 180:
+                continue
+            key = item.lower()
+            if key not in seen:
+                seen.add(key)
+                cleaned.append(item)
+        return cleaned
+
+    @staticmethod
+    def _default_documents_for_category(category: str, name: str, details: str) -> list[str]:
+        blob = f"{category} {name} {details}".lower()
+        docs = [
+            "Aadhaar Card (Identity & Address Proof)",
+            "Bank Account Passbook / IFSC Details (for DBT)",
+            "Passport-size Photograph",
+            "Active Mobile Number linked with Aadhaar",
+        ]
+        if any(w in blob for w in ("scholarship", "student", "education", "school", "college")):
+            docs.extend([
+                "Previous Year Marksheet / Passing Certificate",
+                "Current Institute Bonafide / Admission / Fee Receipt",
+                "Income Certificate (issued by competent authority)",
+                "Caste / Category Certificate (if applicable)",
+                "Domicile / Residence Certificate",
+            ])
+        elif any(w in blob for w in ("kisan", "farmer", "agri", "crop", "soil", "irrigation")):
+            docs.extend([
+                "Land Ownership Records (Khatauni / Khasra / Record of Rights)",
+                "Ration Card / Family ID",
+                "Kisan Credit Card or Crop Sowing Proof (if applicable)",
+            ])
+        elif any(w in blob for w in ("pension", "senior", "old age", "widow", "retired")):
+            docs.extend([
+                "Age Proof / Date of Birth Certificate / Voter ID",
+                "Income Certificate / BPL Card (if applicable)",
+                "Domicile / Residence Certificate",
+                "Service / Retirement / PF-UAN Record (for employee pensions)",
+            ])
+        elif any(w in blob for w in ("health", "hospital", "medical", "insurance", "ayushman")):
+            docs.extend([
+                "Ration Card / BPL / SECC Family Card",
+                "Medical / Disability / Prescription Certificate (if applicable)",
+            ])
+        elif any(w in blob for w in ("housing", "awas", "house", "home")):
+            docs.extend([
+                "Income Certificate",
+                "Affidavit / Proof of No Pucca House",
+                "Land / Property Document (if applicable)",
+            ])
+        elif any(w in blob for w in ("women", "girl", "child", "beti", "maternity")):
+            docs.extend([
+                "Birth Certificate (of child/applicant)",
+                "Income Certificate / Ration Card",
+                "Residence / Domicile Certificate",
+            ])
+        else:
+            docs.extend([
+                "Income Certificate (if applicable)",
+                "Residence / Domicile Certificate",
+                "Caste / Category Certificate (if applicable)",
+            ])
+        return docs
+
+    def _enrich_scheme_details(
+        self,
+        scheme_name: str,
+        details: str,
+        documents: str,
+        benefits: str,
+        eligibility: str,
+        application: str,
+        primary_category: str,
+    ) -> dict[str, Any]:
+        df = self._load_schemes_df()
+        matched_row = None
+        name_l = scheme_name.strip().lower()
+        if not df.empty and name_l:
+            exact = df[df["scheme_name"].str.strip().str.lower() == name_l]
+            if not exact.empty:
+                matched_row = exact.iloc[0]
+            else:
+                contains = df[df["scheme_name"].str.lower().str.contains(name_l, na=False, regex=False)]
+                if not contains.empty:
+                    matched_row = contains.iloc[0]
+
+        raw_docs_source = documents.strip()
+        if not raw_docs_source and matched_row is not None:
+            raw_docs_source = str(matched_row.get("documents", "")).strip()
+
+        docs_list = self._split_documents(raw_docs_source)
+        docs_source = "dataset" if docs_list else "recommended"
+        if not docs_list:
+            docs_list = self._default_documents_for_category(primary_category, scheme_name, details)
+
+        # Build official website redirect URL
+        official_url = ""
+        matched_name = None
+        if matched_row is not None:
+            matched_name = str(matched_row.get("scheme_name", ""))
+            slug = str(matched_row.get("slug", "")).strip()
+            url_map = self._load_raw_url_map()
+            if slug and url_map.get(slug):
+                official_url = url_map[slug]
+            elif slug:
+                official_url = f"https://www.myscheme.gov.in/schemes/{slug}"
+
+        if not official_url:
+            official_url = f"https://www.myscheme.gov.in/search?q={quote_plus(scheme_name.strip())}"
+
+        return {
+            "official_url": official_url,
+            "matched_scheme_name": matched_name,
+            "documents_needed": docs_list,
+            "documents_source": docs_source,
+            "benefits_summary": (benefits.strip() or (str(matched_row.get("benefits", "")).strip() if matched_row is not None else ""))[:500],
+            "eligibility_summary": (eligibility.strip() or (str(matched_row.get("eligibility", "")).strip() if matched_row is not None else ""))[:500],
+            "application_summary": (application.strip() or (str(matched_row.get("application", "")).strip() if matched_row is not None else ""))[:600],
         }
 
     def get_overview(self) -> dict[str, Any]:
@@ -188,27 +377,10 @@ class SchemeAnalyzerService:
         limit: int = 12,
     ) -> dict[str, Any]:
         """Search the 3,397 cleaned Indian Government Schemes dataset."""
-        csv_path = self.scheme_dir / "data" / "processed" / "cleaned_schemes.csv"
-        if not csv_path.exists():
+        df = self._load_schemes_df()
+        if df.empty:
             return {"total": 0, "returned": 0, "items": []}
-
-        if not hasattr(self, "_schemes_df") or self._schemes_df is None:
-            cols = [
-                "scheme_name",
-                "details",
-                "benefits",
-                "eligibility",
-                "application",
-                "documents",
-                "level",
-                "primary_category",
-                "category_list_str",
-                "tags",
-            ]
-            raw = pd.read_csv(csv_path, usecols=lambda c: c in cols).fillna("")
-            self._schemes_df = raw
-
-        df = self._schemes_df
+        url_map = self._load_raw_url_map()
         if category.strip():
             cat_l = category.strip().lower()
             mask = (
@@ -240,9 +412,19 @@ class SchemeAnalyzerService:
         capped = max(1, min(limit, 50))
         items = []
         for _, row in df.head(capped).iterrows():
+            name = str(row.get("scheme_name", "")).strip()
+            slug = str(row.get("slug", "")).strip()
+            official_url = ""
+            if slug and url_map.get(slug):
+                official_url = url_map[slug]
+            elif slug:
+                official_url = f"https://www.myscheme.gov.in/schemes/{slug}"
+            else:
+                official_url = f"https://www.myscheme.gov.in/search?q={quote_plus(name)}"
+
             items.append(
                 {
-                    "scheme_name": str(row.get("scheme_name", "")),
+                    "scheme_name": name,
                     "details": str(row.get("details", ""))[:260],
                     "benefits": str(row.get("benefits", ""))[:220],
                     "eligibility": str(row.get("eligibility", ""))[:220],
@@ -254,6 +436,7 @@ class SchemeAnalyzerService:
                         c.strip() for c in str(row.get("category_list_str", "")).split("|") if c.strip()
                     ],
                     "tags": str(row.get("tags", "")),
+                    "official_url": official_url,
                 }
             )
         return {"total": total, "returned": len(items), "items": items}

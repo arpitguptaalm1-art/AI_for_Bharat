@@ -21,6 +21,13 @@ from app.schemas import (
     VoiceTranscriptRequest,
 )
 from app.services.ai4bharat_models import AI4BharatModelSuite
+from app.services.eligibility_engine import (
+    ELIGIBILITY_SCHEMES,
+    EligibilityAssessmentStore,
+    UserEligibilityProfile,
+    evaluate_all_schemes,
+    evaluate_scheme,
+)
 from app.services.orchestrator import AgentOrchestrator
 from app.services.scheme_analyzer import SchemeAnalyzerService
 
@@ -33,6 +40,7 @@ logger = logging.getLogger(__name__)
 orchestrator = AgentOrchestrator(settings)
 model_suite = AI4BharatModelSuite(settings)
 scheme_analyzer = SchemeAnalyzerService()
+eligibility_store = EligibilityAssessmentStore(settings.data_dir / "eligibility_assessments.db")
 
 ALLOWED_FIGURES = {
     "cleaning_summary.svg",
@@ -121,9 +129,96 @@ async def serve_ui_script() -> FileResponse:
     return FileResponse(APP_STATIC_DIR / "app.js", media_type="application/javascript")
 
 
+class EligibilityExplainRequest(BaseModel):
+    scheme_id: str
+    status: str
+    matching_criteria: list[str] = Field(default_factory=list)
+    unmatched_criteria: list[str] = Field(default_factory=list)
+    verification_items: list[str] = Field(default_factory=list)
+    required_documents: list[str] = Field(default_factory=list)
+    language: str = "en"
+
+
 @app.get("/i18n.js", include_in_schema=False)
 async def serve_ui_i18n() -> FileResponse:
     return FileResponse(APP_STATIC_DIR / "i18n.js", media_type="application/javascript")
+
+
+@app.get("/eligibility.js", include_in_schema=False)
+async def serve_ui_eligibility() -> FileResponse:
+    return FileResponse(APP_STATIC_DIR / "eligibility.js", media_type="application/javascript")
+
+
+@app.get("/api/v1/eligibility/schemes", tags=["eligibility"])
+async def list_eligibility_schemes() -> dict[str, object]:
+    """Return structured government schemes with criteria, benefits, documents, and official sources."""
+    return {"total": len(ELIGIBILITY_SCHEMES), "schemes": ELIGIBILITY_SCHEMES}
+
+
+@app.get("/api/v1/eligibility/schemes/{scheme_id}", tags=["eligibility"])
+async def get_eligibility_scheme(scheme_id: str) -> dict[str, object]:
+    for s in ELIGIBILITY_SCHEMES:
+        if s["scheme_id"] == scheme_id:
+            return s
+    raise HTTPException(status_code=404, detail="Scheme not found")
+
+
+@app.post("/api/v1/eligibility/check", tags=["eligibility"])
+async def check_eligibility(
+    profile: UserEligibilityProfile,
+    scheme_ids: str | None = Query(None, description="Comma-separated scheme IDs to check"),
+) -> dict[str, object]:
+    """Evaluate user profile against selected schemes using the deterministic rule-based engine."""
+    ids = [s.strip() for s in scheme_ids.split(",")] if scheme_ids else None
+    result = evaluate_all_schemes(profile, scheme_ids=ids)
+    if profile.consent_to_save:
+        result["assessment_id"] = eligibility_store.save(profile, result["counts"])
+    return result
+
+
+@app.post("/api/v1/eligibility/match", tags=["eligibility"])
+async def match_all_eligibility_schemes(profile: UserEligibilityProfile) -> dict[str, object]:
+    """Find All Schemes For Me: evaluate profile against all structured schemes ranked by relevance."""
+    result = evaluate_all_schemes(profile)
+    if profile.consent_to_save:
+        result["assessment_id"] = eligibility_store.save(profile, result["counts"])
+    return result
+
+
+@app.post("/api/v1/eligibility/explain", tags=["eligibility"])
+async def explain_eligibility(req: EligibilityExplainRequest) -> dict[str, object]:
+    """Explain a rule-based eligibility result in plain language (never invents criteria)."""
+    scheme = next((s for s in ELIGIBILITY_SCHEMES if s["scheme_id"] == req.scheme_id), None)
+    if not scheme:
+        raise HTTPException(status_code=404, detail="Scheme not found")
+
+    lang = (req.language or "en").lower().split("-")[0][:2]
+    prompt = (
+        f"Explain the rule-based eligibility result for the scheme '{scheme['scheme_name']}' "
+        f"to a citizen in simple language (2-4 short sentences, no markdown asterisks).\n"
+        f"RULE-BASED STATUS: {req.status}\n"
+        f"MATCHING CRITERIA: {req.matching_criteria}\n"
+        f"UNMATCHED CRITERIA: {req.unmatched_criteria}\n"
+        f"NEEDS VERIFICATION: {req.verification_items}\n"
+        f"REQUIRED DOCUMENTS: {req.required_documents}\n"
+        f"Strict rule: Do NOT invent any new eligibility criteria and clearly state this does not guarantee approval."
+    )
+    answer, mode, warning = await orchestrator.llm.generate(
+        query=prompt,
+        language=lang,
+        intent="knowledge_qa",
+        glossary_hits=[],
+        rag_hits=[],
+        tool_outputs=[],
+    )
+    return {
+        "scheme_id": req.scheme_id,
+        "scheme_name": scheme["scheme_name"],
+        "status": req.status,
+        "explanation": answer,
+        "mode": mode,
+        "warning": warning,
+    }
 
 
 @app.get("/demo", tags=["system"])

@@ -21,12 +21,13 @@
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#home" class="active" data-i18n="nav_home">⌂ Home</a>
-        <a href="#categories" data-i18n="nav_schemes">Schemes ▾</a>
-        <a href="#analyzer" data-i18n="nav_ai_tools">AI Tools ▾</a>
-        <a href="#campaigns" data-i18n="nav_resources">Resources ▾</a>
-        <a href="#voice-agent" data-i18n="nav_about">About</a>
+      <nav class="nav-links" id="mainNav">
+        <a href="#home" class="active" data-section="home" data-i18n="nav_home">⌂ Home</a>
+        <a href="#categories" data-section="categories" data-i18n="nav_schemes">Schemes</a>
+        <a href="#voice-agent" data-section="voice-agent">Voice Agent</a>
+        <a href="#analyzer" data-section="analyzer" data-i18n="nav_ai_tools">Analyzer</a>
+        <a href="#application-guide" data-section="application-guide">App Guide</a>
+        <a href="#eligibility-checker" data-section="eligibility-checker">Eligibility</a>
       </nav>
 
       <div class="nav-actions">
@@ -42,7 +43,7 @@
           <option value="ml-IN">🌐 മലയാളം</option>
           <option value="pa-IN">🌐 ਪੰਜਾਬੀ</option>
         </select>
-        <a href="#analyzer" class="btn btn-saffron btn-sm" id="navLoginBtn" data-i18n="nav_login">👤 Login / Sign Up</a>
+        <a href="#eligibility-checker" class="btn btn-saffron btn-sm" id="navCtaBtn">✓ Check Eligibility</a>
         <span id="navStatusPill" class="status-dot-pill warn" style="display:none;">● Checking...</span>
       </div>
     </div>
@@ -207,6 +208,14 @@
           <div class="stage-pill" id="st-llm"><b>5. Agent Reply</b><span>waiting</span></div>
           <div class="stage-pill" id="st-tts"><b>6. TTS Output</b><span>waiting</span></div>
         </div>
+        <div class="transcript-box" id="transcriptBox">
+          <div class="reply-head" style="margin-bottom:4px;">
+            <strong style="color: var(--navy); font-size:0.9rem;">📝 Transcribed Text</strong>
+            <span id="transcriptBadge" class="badge-chip">Waiting for voice</span>
+          </div>
+          <div id="transcriptText" class="transcript-text muted">Your spoken words will appear here live as you speak...</div>
+        </div>
+
         <div class="voice-reply-box" style="margin-top:12px;">
           <div class="reply-head">
             <strong style="color: var(--navy);" data-i18n="ai_response">AI Response</strong>
@@ -219,21 +228,21 @@
     </div>
   </section>
 
-  <!-- Featured Tools & Campaigns -->
+  <!-- Featured AI Tools (3 focused options) -->
   <section id="campaigns" class="section">
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-i18n="camp_title">Featured Campaigns &amp; AI Tools</h2>
-          <p class="section-sub" data-i18n="camp_sub">Be a part of initiatives that build a better India</p>
+          <h2 class="section-title" data-i18n="camp_title">Key Scheme Tools</h2>
+          <p class="section-sub" data-i18n="camp_sub">Check required documents, analyze any scheme, or follow step-by-step application guidance</p>
         </div>
         <a href="#analyzer" class="view-link" data-i18n="camp_cta">Open ML Tools →</a>
       </div>
 
-      <div class="campaigns-grid">
-        <button type="button" class="campaign-card pastel-orange" data-action="search" data-value="Scholarship">
-          <div class="campaign-icon">🎓</div>
-          <div class="campaign-body"><b>Education &amp; Scholarships</b><span>Browse student aid schemes</span></div>
+      <div class="campaigns-grid three-col">
+        <button type="button" class="campaign-card pastel-orange" data-action="jump" data-value="#analyzer">
+          <div class="campaign-icon">📋</div>
+          <div class="campaign-body"><b>Document Assistant</b><span>Required certificates &amp; proofs</span></div>
           <span class="campaign-arrow">→</span>
         </button>
         <button type="button" class="campaign-card pastel-green" data-action="jump" data-value="#analyzer">
@@ -241,103 +250,377 @@
           <div class="campaign-body"><b>Scheme Analyziser</b><span>ML category &amp; level classifier</span></div>
           <span class="campaign-arrow">→</span>
         </button>
-        <button type="button" class="campaign-card pastel-purple" data-action="ask" data-value="How do I check eligibility and apply for PM-KISAN?">
-          <div class="campaign-icon">🛡️</div>
-          <div class="campaign-body"><b>Eligibility Checker</b><span>Ask AI about eligibility rules</span></div>
-          <span class="campaign-arrow">→</span>
-        </button>
-        <button type="button" class="campaign-card pastel-orange" data-action="ask" data-value="What documents are required for UP scholarship and pension?">
-          <div class="campaign-icon">📋</div>
-          <div class="campaign-body"><b>Document Assistant</b><span>Required certificates &amp; proofs</span></div>
-          <span class="campaign-arrow">→</span>
-        </button>
-        <button type="button" class="campaign-card pastel-green" data-action="search" data-value="Beti Bachao">
-          <div class="campaign-icon">🌱</div>
-          <div class="campaign-body"><b>Beti Bachao Beti Padhao</b><span>Women &amp; girl child initiatives</span></div>
-          <span class="campaign-arrow">→</span>
-        </button>
-        <button type="button" class="campaign-card pastel-peach" data-action="ask" data-value="PM-KISAN के बारे में बताएं">
-          <div class="campaign-icon">⭐</div>
-          <div class="campaign-body"><b>PM-KISAN Samman Nidhi</b><span>Direct income support for farmers</span></div>
-          <span class="campaign-arrow">→</span>
-        </button>
-        <button type="button" class="campaign-card pastel-blue" data-action="ask" data-value="What is MSP and how does e-NAM work?">
+        <button type="button" class="campaign-card pastel-blue" data-action="jump" data-value="#application-guide">
           <div class="campaign-icon">💬</div>
           <div class="campaign-body"><b>Application Guide</b><span>Step-by-step scheme glossary</span></div>
-          <span class="campaign-arrow">→</span>
-        </button>
-        <button type="button" class="campaign-card pastel-sky" data-action="jump" data-value="#voice-agent">
-          <div class="campaign-icon">🎙</div>
-          <div class="campaign-body"><b>Voice Assistant</b><span>Ask in your regional language</span></div>
           <span class="campaign-arrow">→</span>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Live Scheme Analyziser (ML Pipeline) -->
+  <!-- Simple Citizen-Friendly Scheme Analyzer -->
   <section id="analyzer" class="section">
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 class="section-title" data-i18n="an_title">Live Scheme Analyziser (ML Classifier)</h2>
-          <p class="section-sub" data-i18n="an_sub">Powered by 3 trained scikit-learn pipelines (Calibrated LinearSVC, Multi-Label OneVsRest, State vs Central)</p>
+          <h2 class="section-title" data-i18n="an_title">Scheme Finder &amp; Document Checker</h2>
+          <p class="section-sub" data-i18n="an_sub">Enter any scheme name to get its category, official website link, and a full document checklist</p>
         </div>
         <div class="pill-row">
-          <button type="button" class="btn btn-outline btn-sm" id="presetAgri">Try Agri Preset</button>
-          <button type="button" class="btn btn-outline btn-sm" id="presetEdu">Try Scholarship Preset</button>
-          <button type="button" class="btn btn-outline btn-sm" id="presetPension">Try Pension Preset</button>
+          <button type="button" class="btn btn-outline btn-sm" id="presetAgri">🌾 PM-KISAN</button>
+          <button type="button" class="btn btn-outline btn-sm" id="presetEdu">🎓 Scholarship</button>
+          <button type="button" class="btn btn-outline btn-sm" id="presetPension">🧓 Pension</button>
         </div>
       </div>
 
       <div class="analyzer-card">
         <div class="analyzer-grid">
-          <form id="analyzerForm" class="form-grid">
+          <div class="analyzer-left">
+            <form id="analyzerForm" class="form-grid">
             <div class="form-field full">
-              <label for="anName" data-i18n="an_name">Scheme Name *</label>
-              <input id="anName" type="text" required placeholder="e.g. Post Matric Scholarship for SC Students" />
-            </div>
-            <div class="form-field full">
-              <label for="anDetails" data-i18n="an_details">Scheme Details *</label>
-              <textarea id="anDetails" rows="3" required placeholder="Describe the scheme objective and target beneficiaries..."></textarea>
-            </div>
-            <div class="form-field">
-              <label for="anBenefits" data-i18n="an_benefits">Benefits</label>
-              <input id="anBenefits" type="text" placeholder="e.g. Rs 15,000/year stipend" />
-            </div>
-            <div class="form-field">
-              <label for="anEligibility" data-i18n="an_elig">Eligibility</label>
-              <input id="anEligibility" type="text" placeholder="e.g. Annual income below Rs 2.5 lakh" />
-            </div>
-            <div class="form-field">
-              <label for="anTags" data-i18n="an_tags">Tags</label>
-              <input id="anTags" type="text" placeholder="e.g. Scholarship, Students, Education" />
-            </div>
-            <div class="form-field">
-              <label for="anLevel" data-i18n="an_level">Declared Level</label>
-              <select id="anLevel">
-                <option value="Central">Central</option>
-                <option value="State">State</option>
-              </select>
+              <label for="anName" data-i18n="an_name">Which scheme do you want to check? *</label>
+              <input id="anName" type="text" required placeholder="e.g. PM Kisan Samman Nidhi, Post Matric Scholarship, Old Age Pension" />
             </div>
             <div class="form-field full">
-              <button type="submit" class="btn btn-navy" data-i18n="an_submit">⚡ Classify Scheme with ML →</button>
+              <label for="anDetails" data-i18n="an_details">Short description or what you need help with *</label>
+              <textarea id="anDetails" rows="3" required placeholder="e.g. I am a college student looking for tuition fee reimbursement and scholarship support..."></textarea>
+            </div>
+            <div class="form-field full">
+              <details class="optional-fields">
+                <summary>+ Add optional details (Benefits, Eligibility, Tags, Level)</summary>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="form-field">
+                    <label for="anBenefits" data-i18n="an_benefits">Benefits</label>
+                    <input id="anBenefits" type="text" placeholder="e.g. Rs 15,000/year stipend" />
+                  </div>
+                  <div class="form-field">
+                    <label for="anEligibility" data-i18n="an_elig">Eligibility</label>
+                    <input id="anEligibility" type="text" placeholder="e.g. Annual income below Rs 2.5 lakh" />
+                  </div>
+                  <div class="form-field">
+                    <label for="anTags" data-i18n="an_tags">Tags</label>
+                    <input id="anTags" type="text" placeholder="e.g. Scholarship, Students" />
+                  </div>
+                  <div class="form-field">
+                    <label for="anLevel" data-i18n="an_level">Level</label>
+                    <select id="anLevel">
+                      <option value="Central">Central</option>
+                      <option value="State">State</option>
+                    </select>
+                  </div>
+                </div>
+              </details>
+            </div>
+            <input id="anDocs" type="hidden" value="" />
+            <div class="form-field full">
+              <button type="submit" class="btn btn-navy" data-i18n="an_submit">Check Scheme &amp; Documents →</button>
             </div>
           </form>
 
+          <!-- Latest search brief pointers right in the left column empty space -->
+          <div id="latestBriefPanel" class="recent-inline hidden">
+            <div class="reply-head">
+              <div>
+                <strong style="color: var(--navy);font-size:0.95rem;">📌 Latest Search Summary</strong>
+                <div class="muted" style="font-size:0.76rem;">Brief pointers for your most recent check</div>
+              </div>
+            </div>
+            <div id="latestBriefSlot" style="margin-top:8px;"></div>
+          </div>
+          </div>
+
           <div class="result-box" id="analyzerResult">
-            <h3 style="margin:0 0 8px;color:var(--navy);" data-i18n="an_output">Prediction Output</h3>
-            <p class="muted" style="font-size:0.9rem;">
-              Fill in a scheme on the left (or click a preset above) and press <strong>Classify Scheme with ML</strong> to predict:
+            <h3 style="margin:0 0 8px;color:var(--navy);" data-i18n="an_output">Your Scheme Summary</h3>
+            <p class="muted" style="font-size:0.92rem;margin:0 0 10px;">
+              Type a scheme name on the left (or tap a quick example above) to instantly get:
             </p>
-            <ul style="color:var(--muted);font-size:0.88rem;padding-left:18px;">
-              <li>Primary Category (14 stratified classes) + top-5 probabilities</li>
-              <li>Multi-Label Categories (all 15 canonical categories)</li>
-              <li>Predicted Level (<strong>Central</strong> vs <strong>State</strong>)</li>
-              <li>Extracted domain signals (monetary, scholarship, pension, loan)</li>
+            <ul style="color:var(--muted);font-size:0.9rem;padding-left:18px;margin:0;line-height:1.8;">
+              <li><strong>🌐 Know More:</strong> Direct link to the official government website</li>
+              <li><strong>📄 Documents Needed:</strong> Full interactive checklist to tick off every document</li>
+              <li><strong>✅ Eligibility &amp; Benefits:</strong> Simple summary of who can apply</li>
+              <li><strong>🎤 Ask Voice Agent:</strong> Hear it explained in your language</li>
             </ul>
           </div>
         </div>
+
+        <!-- Older / Previous Searches kept cleanly below -->
+        <div id="recentSearchesPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);">
+          <div class="reply-head">
+            <div>
+              <strong style="color: var(--navy);font-size:0.98rem;">🕘 Previous Scheme Searches</strong>
+              <div class="muted" style="font-size:0.78rem;">Your earlier searches and brief pointers</div>
+            </div>
+            <button type="button" id="clearHistoryBtn" class="btn btn-outline btn-sm">Clear History</button>
+          </div>
+          <div id="recentSearchesGrid" class="history-grid" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application Guide Section -->
+  <section id="application-guide" class="section">
+    <div class="container">
+      <div class="app-guide-card">
+        <div class="app-guide-left">
+          <div class="app-guide-icon" aria-hidden="true">📖</div>
+          <div class="app-guide-copy">
+            <h2 id="guideHeading">Application Guide</h2>
+            <p id="guideSubtext">First check a scheme in the <strong>Scheme Finder &amp; Document Checker</strong> above to unlock its exact step-by-step application procedure.</p>
+            <div class="app-guide-actions">
+              <a href="#analyzer" id="guideGoAnalyzeBtn" class="btn app-guide-btn">↑ Analyze a Scheme First</a>
+              <button type="button" id="guideExploreBtn" class="btn app-guide-btn hidden">Hide Steps ↑</button>
+              <a id="guideOfficialBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-saffron btn-sm hidden">🌐 Official Portal ↗</a>
+              <button type="button" id="guideAskAiBtn" class="btn btn-navy btn-sm hidden">🎤 Explain Steps with AI</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-guide-art" aria-hidden="true">
+          <svg viewBox="0 0 280 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="150" cy="100" rx="115" ry="76" fill="#e9ddff" opacity="0.8"/>
+            <rect x="64" y="34" width="160" height="106" rx="12" fill="#1e3a8a" stroke="#172554" stroke-width="4"/>
+            <rect x="76" y="46" width="136" height="82" rx="6" fill="#ffffff"/>
+            <rect x="92" y="66" width="44" height="8" rx="4" fill="#cbd5e1"/>
+            <rect x="92" y="84" width="52" height="8" rx="4" fill="#cbd5e1"/>
+            <rect x="92" y="102" width="38" height="8" rx="4" fill="#cbd5e1"/>
+            <rect x="156" y="64" width="40" height="40" rx="8" fill="#1d4ed8"/>
+            <path d="M167 84L174 91L187 76" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M188 99L206 118L199 121L202 132L194 134L191 123L183 128L188 99Z" fill="#1e3a8a" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M40 140H248C248 150 238 158 226 158H62C50 158 40 150 40 140Z" fill="#1d4ed8" stroke="#172554" stroke-width="3"/>
+            <rect x="122" y="143" width="44" height="5" rx="2.5" fill="#93c5fd"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="guideStepsPanel" class="guide-steps-panel hidden">
+        <div id="guideStepsMeta" style="margin-bottom:12px;"></div>
+        <div id="guideStepsGrid" class="guide-steps-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI-Powered Rule-Based Government Scheme Eligibility Checker -->
+  <section id="eligibility-checker" class="section elig-section">
+    <div class="container">
+      <div class="elig-hero">
+        <div class="elig-hero-copy">
+          <span class="elig-kicker">🛡️ Verified Rule-Based Pre-Check · SchemeSense</span>
+          <h2 class="elig-title">Check Your <span>Eligibility</span></h2>
+          <p class="elig-sub">Discover government schemes you qualify for in just a few simple steps.</p>
+          <div class="elig-hero-actions">
+            <a href="#campaigns" class="btn btn-outline btn-sm">← Back to Tools</a>
+            <button type="button" id="eligFindAllShortcut" class="btn btn-saffron btn-sm">⚡ Find All Schemes For Me</button>
+          </div>
+        </div>
+        <div class="elig-hero-art" aria-hidden="true">
+          <img src="assets/hero_family.png" alt="Indian citizen family" />
+        </div>
+      </div>
+
+      <div class="elig-card">
+        <!-- 4-Step Progress Indicator -->
+        <div class="elig-stepper" id="eligStepper">
+          <button type="button" class="elig-step active" data-step="1"><span>1</span><b>Personal Info</b></button>
+          <button type="button" class="elig-step" data-step="2"><span>2</span><b>Financial Info</b></button>
+          <button type="button" class="elig-step" data-step="3"><span>3</span><b>Additional Info</b></button>
+          <button type="button" class="elig-step" data-step="4"><span>4</span><b>Review &amp; Check</b></button>
+        </div>
+
+        <form id="eligForm" novalidate>
+          <!-- STEP 1: Personal Information -->
+          <div class="elig-pane" data-pane="1">
+            <h3 class="elig-pane-title">Step 1: Personal Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="elName">Full Name <span class="req">*</span></label>
+                <input id="elName" type="text" required placeholder="e.g. Rajesh Kumar" />
+              </div>
+              <div class="form-field">
+                <label for="elAge">Age (years) <span class="req">*</span></label>
+                <input id="elAge" type="number" min="0" max="120" required placeholder="e.g. 28" />
+              </div>
+              <div class="form-field">
+                <label for="elGender">Gender <span class="req">*</span></label>
+                <select id="elGender" required>
+                  <option value="">Select gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="elState">State <span class="req">*</span></label>
+                <select id="elState" required>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="West Bengal">West Bengal</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="All India">Other State / UT</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="elDistrict">District</label>
+                <input id="elDistrict" type="text" placeholder="e.g. Lucknow" />
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Financial Information -->
+          <div class="elig-pane hidden" data-pane="2">
+            <h3 class="elig-pane-title">Step 2: Financial Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="elIncome">Annual Family Income (Rs) <span class="req">*</span></label>
+                <input id="elIncome" type="number" min="0" required placeholder="e.g. 180000" />
+              </div>
+              <div class="form-field">
+                <label for="elOccupation">Occupation <span class="req">*</span></label>
+                <select id="elOccupation" required>
+                  <option value="">Select occupation</option>
+                  <option value="Farmer">Farmer</option>
+                  <option value="Student">Student</option>
+                  <option value="Self-Employed / Entrepreneur">Self-Employed / Entrepreneur</option>
+                  <option value="Salaried">Salaried Employee</option>
+                  <option value="Daily Wage / Worker">Daily Wage / Unorganized Worker</option>
+                  <option value="Retired / Senior Citizen">Retired / Senior Citizen</option>
+                  <option value="Homemaker">Homemaker</option>
+                  <option value="Unemployed">Unemployed</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="elEmployment">Employment Status</label>
+                <select id="elEmployment">
+                  <option value="employed">Employed / Working</option>
+                  <option value="self_employed">Self-Employed</option>
+                  <option value="student">Studying</option>
+                  <option value="retired">Retired</option>
+                  <option value="unemployed">Seeking Work</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="elBpl">BPL Card Holder?</label>
+                <select id="elBpl">
+                  <option value="">Prefer to verify later</option>
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="elCategory">Social Category (Optional)</label>
+                <select id="elCategory">
+                  <option value="">Prefer not to specify</option>
+                  <option value="General">General</option>
+                  <option value="OBC">OBC</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="EWS">EWS</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Additional Conditional Information -->
+          <div class="elig-pane hidden" data-pane="3">
+            <h3 class="elig-pane-title">Step 3: Additional Information</h3>
+            <p class="muted" style="margin:0 0 12px;font-size:0.86rem;">Answer these quick yes/no questions so our rule-based engine checks every mandatory condition accurately.</p>
+            <div class="elig-bool-grid">
+              <div class="elig-bool-card" data-cond="farmer">
+                <label for="elFarmer">🌾 Are you a farmer?</label>
+                <select id="elFarmer"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div class="elig-bool-card" data-cond="land">
+                <label for="elLand">🗺️ Do you own agricultural land?</label>
+                <select id="elLand"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div class="elig-bool-card" data-cond="student">
+                <label for="elStudent">🎓 Are you currently studying?</label>
+                <select id="elStudent"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div class="elig-bool-card" data-cond="woman">
+                <label for="elWomanEnt">💼 Are you a woman entrepreneur?</label>
+                <select id="elWomanEnt"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div class="elig-bool-card">
+                <label for="elDisability">♿ Do you have a disability certificate (UDID)?</label>
+                <select id="elDisability"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+              <div class="elig-bool-card">
+                <label for="elAadhaarBank">🏦 Aadhaar-linked bank account?</label>
+                <select id="elAadhaarBank"><option value="">Not sure</option><option value="true">Yes</option><option value="false">No</option></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Review & Consent -->
+          <div class="elig-pane hidden" data-pane="4">
+            <div class="reply-head" style="margin-bottom:10px;">
+              <h3 class="elig-pane-title" style="margin:0;">Step 4: Review Your Information</h3>
+              <button type="button" id="eligEditBtn" class="btn btn-outline btn-sm">✎ Edit Details</button>
+            </div>
+            <div id="eligReviewGrid" class="elig-review-grid"></div>
+            <label class="elig-consent">
+              <input type="checkbox" id="elConsent" />
+              <span>I consent to saving this anonymized assessment summary locally for future reference.</span>
+            </label>
+          </div>
+
+          <div id="eligErrorMsg" class="elig-error hidden"></div>
+
+          <div class="elig-nav">
+            <button type="button" id="eligPrevBtn" class="btn btn-outline" disabled>← Previous</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="eligResetBtn" class="btn btn-outline btn-sm">↺ Reset</button>
+              <button type="button" id="eligNextBtn" class="btn btn-navy">Next Step →</button>
+              <button type="submit" id="eligSubmitBtn" class="btn btn-saffron hidden">⚡ Find All Schemes For Me</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Results Dashboard -->
+        <div id="eligResults" class="elig-results hidden">
+          <div class="reply-head" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;color:#09245E;">Eligibility Results Dashboard</h3>
+              <p class="muted" style="margin:2px 0 0;font-size:0.8rem;">Rule-based pre-check against structured criteria. Does not guarantee government approval.</p>
+            </div>
+            <div class="pill-row">
+              <button type="button" id="eligPdfBtn" class="btn btn-outline btn-sm">🖨 Download PDF Report</button>
+              <button type="button" id="eligNewBtn" class="btn btn-navy btn-sm">↺ New Assessment</button>
+            </div>
+          </div>
+
+          <div class="elig-kpi-grid" id="eligKpis"></div>
+
+          <div class="tabs" id="eligFilterTabs">
+            <button type="button" class="tab-btn active" data-efilter="all">All Schemes</button>
+            <button type="button" class="tab-btn" data-efilter="eligible">Eligible</button>
+            <button type="button" class="tab-btn" data-efilter="potentially_eligible">Potentially Eligible</button>
+            <button type="button" class="tab-btn" data-efilter="not_eligible">Not Eligible</button>
+          </div>
+
+          <div id="eligCardsGrid" class="elig-cards-grid"></div>
+        </div>
+
+        <!-- Privacy & FAQ Accordion -->
+        <details class="elig-faq">
+          <summary>Frequently Asked Questions &amp; Privacy Notice</summary>
+          <div class="elig-faq-body">
+            <p><strong>How is eligibility decided?</strong> Every decision is calculated by a deterministic rule-based engine comparing your answers against structured scheme criteria (age, income/BPL, category, occupation, land/student status). AI is used only to explain results clearly.</p>
+            <p><strong>Is approval guaranteed?</strong> No. Official departments verify original documents and final eligibility on portals like <em>myscheme.gov.in</em>.</p>
+            <p><strong>Data privacy:</strong> Your profile is saved in the local assessment database only if you explicitly check the consent box in Step 4.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -439,7 +722,25 @@
     </div>
   </footer>
 
+  <!-- Floating Bottom AI Speaking Bar (Creative Player with Pause/Continue & Close) -->
+  <div id="voiceFloatBar" class="voice-float-bar hidden" role="status" aria-live="polite">
+    <div class="vf-tricolor" aria-hidden="true"></div>
+    <div class="vf-avatar" id="vfAvatar" aria-hidden="true">
+      <div class="vf-wave"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="vf-copy">
+      <div class="vf-label"><span class="vf-dot" id="vfDot"></span><span id="vfLabel">AI is speaking...</span></div>
+      <div class="vf-line" id="vfLine">Preparing response...</div>
+    </div>
+    <div class="vf-controls">
+      <button type="button" id="vfPauseBtn" class="btn vf-pause-btn">⏸ Pause</button>
+      <button type="button" id="vfCloseBtn" class="btn vf-close-btn" title="Close &amp; Stop Voice">✕ Close</button>
+    </div>
+    <div class="vf-progress"><div id="vfProgressBar"></div></div>
+  </div>
+
   <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="eligibility.js"></script>
 </body>
 </html>
