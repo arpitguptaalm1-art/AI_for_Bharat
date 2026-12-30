@@ -179,3 +179,81 @@ class SchemeAnalyzerService:
         df = pd.read_csv(self.reports_dir / "error_analysis.csv").fillna("")
         capped = max(1, min(limit, 100))
         return {"total_errors": int(len(df)), "rows": df.head(capped).to_dict(orient="records")}
+
+    def search_schemes(
+        self,
+        query: str = "",
+        category: str = "",
+        level: str = "",
+        limit: int = 12,
+    ) -> dict[str, Any]:
+        """Search the 3,397 cleaned Indian Government Schemes dataset."""
+        csv_path = self.scheme_dir / "data" / "processed" / "cleaned_schemes.csv"
+        if not csv_path.exists():
+            return {"total": 0, "returned": 0, "items": []}
+
+        if not hasattr(self, "_schemes_df") or self._schemes_df is None:
+            cols = [
+                "scheme_name",
+                "details",
+                "benefits",
+                "eligibility",
+                "application",
+                "documents",
+                "level",
+                "primary_category",
+                "category_list_str",
+                "tags",
+            ]
+            raw = pd.read_csv(csv_path, usecols=lambda c: c in cols).fillna("")
+            self._schemes_df = raw
+
+        df = self._schemes_df
+        if category.strip():
+            cat_l = category.strip().lower()
+            mask = (
+                df["primary_category"].str.lower().str.contains(cat_l, na=False, regex=False)
+                | df["category_list_str"].str.lower().str.contains(cat_l, na=False, regex=False)
+            )
+            df = df[mask]
+        if level.strip() and level.strip().title() in {"State", "Central"}:
+            df = df[df["level"].str.strip().str.title() == level.strip().title()]
+        if query.strip():
+            tokens = [t for t in query.strip().lower().split() if len(t) >= 2]
+            if tokens:
+                haystack = (
+                    df["scheme_name"].astype(str)
+                    + " "
+                    + df["details"].astype(str)
+                    + " "
+                    + df["benefits"].astype(str)
+                    + " "
+                    + df["tags"].astype(str)
+                    + " "
+                    + df["primary_category"].astype(str)
+                ).str.lower()
+                score = sum(haystack.str.contains(tok, na=False, regex=False).astype(int) for tok in tokens)
+                df = df.assign(_score=score)
+                df = df[df["_score"] > 0].sort_values(by="_score", ascending=False).drop(columns=["_score"])
+
+        total = int(len(df))
+        capped = max(1, min(limit, 50))
+        items = []
+        for _, row in df.head(capped).iterrows():
+            items.append(
+                {
+                    "scheme_name": str(row.get("scheme_name", "")),
+                    "details": str(row.get("details", ""))[:260],
+                    "benefits": str(row.get("benefits", ""))[:220],
+                    "eligibility": str(row.get("eligibility", ""))[:220],
+                    "application": str(row.get("application", ""))[:220],
+                    "documents": str(row.get("documents", ""))[:220],
+                    "level": str(row.get("level", "")),
+                    "primary_category": str(row.get("primary_category", "")),
+                    "categories": [
+                        c.strip() for c in str(row.get("category_list_str", "")).split("|") if c.strip()
+                    ],
+                    "tags": str(row.get("tags", "")),
+                }
+            )
+        return {"total": total, "returned": len(items), "items": items}

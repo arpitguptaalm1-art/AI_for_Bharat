@@ -81,16 +81,28 @@ app.add_middleware(
 )
 
 
-DEMO_HTML_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+APP_STATIC_DIR = Path(__file__).resolve().parent / "static"
+APP_ASSETS_DIR = APP_STATIC_DIR / "assets"
+DEMO_HTML_PATH = APP_STATIC_DIR / "index.html"
 
+APP_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/assets", StaticFiles(directory=str(APP_ASSETS_DIR)), name="ui_assets")
+app.mount("/ui", StaticFiles(directory=str(APP_STATIC_DIR)), name="ui_static")
 if scheme_analyzer.static_dir.exists():
     app.mount("/static", StaticFiles(directory=str(scheme_analyzer.static_dir)), name="scheme_static")
 
 
 @app.get("/", tags=["system"])
-async def root() -> dict[str, str]:
+async def root() -> FileResponse:
+    """Serve the unified SchemeSense web application."""
+    return FileResponse(DEMO_HTML_PATH, media_type="text/html")
+
+
+@app.get("/api/info", tags=["system"])
+async def api_info() -> dict[str, str]:
     return {
         "service": settings.app_name,
+        "ui": "/",
         "voice_demo_ui": "/demo",
         "scheme_analyzer_ui": "/schemes",
         "docs": "/docs",
@@ -99,19 +111,42 @@ async def root() -> dict[str, str]:
     }
 
 
+@app.get("/styles.css", include_in_schema=False)
+async def serve_ui_styles() -> FileResponse:
+    return FileResponse(APP_STATIC_DIR / "styles.css", media_type="text/css")
+
+
+@app.get("/app.js", include_in_schema=False)
+async def serve_ui_script() -> FileResponse:
+    return FileResponse(APP_STATIC_DIR / "app.js", media_type="application/javascript")
+
+
+@app.get("/i18n.js", include_in_schema=False)
+async def serve_ui_i18n() -> FileResponse:
+    return FileResponse(APP_STATIC_DIR / "i18n.js", media_type="application/javascript")
+
+
 @app.get("/demo", tags=["system"])
 async def demo_ui() -> FileResponse:
-    """Interactive browser voice demo UI using your microphone + SSE streaming."""
+    """Unified SchemeSense UI (focused on Multilingual Voice Agent)."""
     return FileResponse(DEMO_HTML_PATH, media_type="text/html")
 
 
 @app.get("/schemes", tags=["scheme_analyzer"])
 async def schemes_ui() -> FileResponse:
-    """Scheme Analyziser dashboard UI powered by the 3,397-scheme trained ML pipeline."""
-    index_path = scheme_analyzer.static_dir / "index.html"
-    if not index_path.exists():
-        raise HTTPException(status_code=404, detail="Scheme Analyziser UI not found.")
-    return FileResponse(index_path, media_type="text/html")
+    """Unified SchemeSense UI (focused on Scheme Analyziser)."""
+    return FileResponse(DEMO_HTML_PATH, media_type="text/html")
+
+
+@app.get("/api/v1/schemes/search", tags=["scheme_analyzer"])
+async def schemes_search(
+    q: str = Query("", description="Search query across 3,397 schemes"),
+    category: str = Query("", description="Optional category filter"),
+    level: str = Query("", description="Optional State/Central filter"),
+    limit: int = Query(12, ge=1, le=50),
+) -> dict[str, object]:
+    """Search and filter the 3,397 cleaned Indian Government Schemes."""
+    return scheme_analyzer.search_schemes(query=q, category=category, level=level, limit=limit)
 
 
 @app.get("/api/health", tags=["scheme_analyzer"])

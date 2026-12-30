@@ -3,477 +3,443 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI for Bharat — Voice Agent Demo</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-    }
-    .container { max-width: 900px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
-    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
-    .badge {
-      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card);
-    }
-    .badge.live { border-color: var(--green); color: #86efac; }
-    .badge.fallback { border-color: var(--amber); color: #fde68a; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; margin-bottom: 16px;
-    }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    select, input[type="text"] {
-      background: #0b1220; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.95rem;
-    }
-    input[type="text"] { flex: 1; min-width: 220px; }
-    button {
-      border: none; border-radius: 10px; padding: 10px 16px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer;
-    }
-    #micBtn { background: var(--accent); color: #0b1220; min-width: 150px; }
-    #micBtn.listening { background: var(--red); color: white; animation: pulse 1.2s infinite; }
-    #sendBtn { background: var(--green); color: #052e16; }
-    #stopSpeakBtn { background: #334155; color: var(--text); }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.7; }
-    }
-    .pipeline {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px; margin-top: 12px;
-    }
-    .stage {
-      background: #0b1220; border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; font-size: 0.8rem; color: var(--muted);
-    }
-    .stage.active { border-color: var(--accent); color: var(--text); }
-    .stage.done { border-color: var(--green); color: #bbf7d0; }
-    .stage.blocked { border-color: var(--red); color: #fecaca; }
-    .stage b { display: block; margin-bottom: 3px; font-size: 0.82rem; }
-    #answer {
-      white-space: pre-wrap; line-height: 1.55; font-size: 1.05rem;
-      min-height: 60px; margin-top: 8px;
-    }
-    .meta { color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
-    pre {
-      background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; overflow-x: auto; font-size: 0.78rem; color: #cbd5e1;
-      max-height: 240px;
-    }
-    label.inline { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
-  </style>
+  <title>SchemeSense — Find · Understand · Apply | AI for Bharat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>AI for Bharat — Multilingual Voice Agent</h1>
-    <p class="subtitle">Speak into your microphone (Hindi, English, or regional languages) or type a query to test the full ML pipeline live. <a id="schemesLink" href="/schemes" style="color:#38bdf8;text-decoration:none;font-weight:600;margin-left:8px;">Open Scheme Analyziser →</a></p>
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <div class="brand-emblem">🏛</div>
+        <div class="brand-text">
+          <div class="brand-name">Scheme<span>Sense</span></div>
+          <div class="brand-tag" data-i18n="brand_tag">Find · Understand · Apply</div>
+        </div>
+      </a>
 
-    <div class="badges" id="statusBadges">
-      <span class="badge">Loading backend status...</span>
-    </div>
+      <nav class="nav-links">
+        <a href="#home" class="active" data-i18n="nav_home">⌂ Home</a>
+        <a href="#categories" data-i18n="nav_schemes">Schemes ▾</a>
+        <a href="#analyzer" data-i18n="nav_ai_tools">AI Tools ▾</a>
+        <a href="#campaigns" data-i18n="nav_resources">Resources ▾</a>
+        <a href="#voice-agent" data-i18n="nav_about">About</a>
+      </nav>
 
-    <div class="card">
-      <div class="controls">
-        <select id="langSelect" title="Speech Language">
-          <option value="hi-IN">Hindi (hi-IN)</option>
-          <option value="en-IN">English (en-IN)</option>
-          <option value="ta-IN">Tamil (ta-IN)</option>
-          <option value="te-IN">Telugu (te-IN)</option>
-          <option value="bn-IN">Bengali (bn-IN)</option>
-          <option value="mr-IN">Marathi (mr-IN)</option>
-          <option value="gu-IN">Gujarati (gu-IN)</option>
-          <option value="kn-IN">Kannada (kn-IN)</option>
-          <option value="ml-IN">Malayalam (ml-IN)</option>
-          <option value="pa-IN">Punjabi (pa-IN)</option>
+      <div class="nav-actions">
+        <select id="navLang" class="lang-select" aria-label="Language">
+          <option value="en-IN">🌐 English</option>
+          <option value="hi-IN">🌐 हिन्दी</option>
+          <option value="ta-IN">🌐 தமிழ்</option>
+          <option value="te-IN">🌐 తెలుగు</option>
+          <option value="bn-IN">🌐 বাংলা</option>
+          <option value="mr-IN">🌐 मराठी</option>
+          <option value="gu-IN">🌐 ગુજરાતી</option>
+          <option value="kn-IN">🌐 ಕನ್ನಡ</option>
+          <option value="ml-IN">🌐 മലയാളം</option>
+          <option value="pa-IN">🌐 ਪੰਜਾਬੀ</option>
         </select>
-        <select id="citySelect" title="Location">
-          <option value="Lucknow">Lucknow</option>
-          <option value="Kanpur">Kanpur</option>
-          <option value="Delhi">Delhi</option>
-          <option value="Jaipur">Jaipur</option>
-          <option value="Nashik">Nashik</option>
-          <option value="Varanasi">Varanasi</option>
+        <a href="#analyzer" class="btn btn-saffron btn-sm" id="navLoginBtn" data-i18n="nav_login">👤 Login / Sign Up</a>
+        <span id="navStatusPill" class="status-dot-pill warn" style="display:none;">● Checking...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section (Exact seamless editorial banner) -->
+  <section id="home" class="hero hero-seamless">
+    <div class="hero-dot dot-orange" aria-hidden="true"></div>
+    <div class="hero-dot dot-green" aria-hidden="true"></div>
+    <div class="hero-dot dot-orange-sm" aria-hidden="true"></div>
+    <img class="hero-bg-art" src="assets/hero_family.png" alt="Smiling Indian family exploring government schemes" />
+    <div class="container hero-content">
+      <div class="hero-copy">
+        <h1><span data-i18n="hero_title_1">Your Guide to</span><br /><span class="saffron" data-i18n="hero_title_gov">Government</span> <span data-i18n="hero_title_schemes">Schemes</span></h1>
+        <p class="lead" data-i18n="hero_lead">
+          Find the right scheme, understand your benefits,<br />
+          and take the next step — with the power of AI.
+        </p>
+        <div class="hero-ctas">
+          <a href="#categories" class="btn btn-saffron" data-i18n="hero_explore">🔍 Explore Schemes →</a>
+          <a href="#voice-agent" class="btn btn-outline" data-i18n="hero_try_ai">🎤 Try AI Assistant</a>
+        </div>
+      </div>
+
+      <!-- Floating Full-Width Search Bar -->
+      <form id="heroSearchForm" class="search-wrap" role="search">
+        <span class="search-icon">🔍</span>
+        <input
+          id="heroSearchInput"
+          type="text"
+          data-i18n-placeholder="search_ph"
+          placeholder="Search for schemes... e.g. Education loan, Farmer subsidy, Women empowerment"
+          autocomplete="off"
+        />
+        <select id="heroLevelFilter" aria-label="Scheme Level" class="hidden">
+          <option value="">All Levels</option>
+          <option value="Central">Central</option>
+          <option value="State">State</option>
         </select>
-        <button id="micBtn" type="button">🎤 Start Speaking</button>
-        <button id="recBtn" type="button" style="background:#a855f7;color:#fff;">🎙 IndicWhisper Rec</button>
-        <label class="inline"><input type="checkbox" id="autoSpeak" checked /> Speak reply</label>
-        <button id="stopSpeakBtn" type="button">Stop Audio</button>
+        <button type="submit" class="btn btn-saffron btn-sm search-btn" data-i18n="search_btn">Search →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Popular Categories -->
+  <section id="categories" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="cat_title">Popular Categories</h2>
+          <p class="section-sub" data-i18n="cat_sub">Click any category to browse real schemes from the cleaned dataset</p>
+        </div>
+        <a href="#categories" id="viewAllCats" class="view-link" data-i18n="view_all">View All →</a>
       </div>
 
-      <div class="controls" style="margin-top: 12px;">
-        <input id="queryInput" type="text" placeholder="Your voice transcript appears here (or type e.g. 'आज लखनऊ में मौसम कैसा रहेगा?')" />
-        <button id="sendBtn" type="button">Send</button>
+      <div class="cat-grid">
+        <button type="button" class="cat-card pastel-blue" data-cat="Education">
+          <span class="cat-icon">🎓</span>
+          <span class="cat-label" data-i18n="cat_edu">Education<br />Schemes</span>
+        </button>
+        <button type="button" class="cat-card pastel-orange" data-cat="Agriculture">
+          <span class="cat-icon">🌾</span>
+          <span class="cat-label" data-i18n="cat_agri">Agriculture<br />Schemes</span>
+        </button>
+        <button type="button" class="cat-card pastel-pink" data-cat="Women">
+          <span class="cat-icon">👩</span>
+          <span class="cat-label" data-i18n="cat_women">Women &amp; Child<br />Welfare</span>
+        </button>
+        <button type="button" class="cat-card pastel-sky" data-cat="Skills">
+          <span class="cat-icon">💼</span>
+          <span class="cat-label" data-i18n="cat_emp">Employment<br />&amp; Skills</span>
+        </button>
+        <button type="button" class="cat-card pastel-peach" data-cat="Health">
+          <span class="cat-icon">🏥</span>
+          <span class="cat-label" data-i18n="cat_health">Health<br />Schemes</span>
+        </button>
+        <button type="button" class="cat-card pastel-green" data-cat="Housing">
+          <span class="cat-icon">🏠</span>
+          <span class="cat-label" data-i18n="cat_house">Housing<br />Schemes</span>
+        </button>
       </div>
-      <div class="meta" id="micStatus">Click "Start Speaking" and allow microphone permission in Chrome/Edge.</div>
 
-      <div class="pipeline">
-        <div class="stage" id="st-asr"><b>1. ASR / Lang</b><span>waiting</span></div>
-        <div class="stage" id="st-mod"><b>2. Moderation</b><span>waiting</span></div>
-        <div class="stage" id="st-intent"><b>3. Intent Router</b><span>waiting</span></div>
-        <div class="stage" id="st-context"><b>4. RAG / APIs</b><span>waiting</span></div>
-        <div class="stage" id="st-llm"><b>5. Agent Reply</b><span>waiting</span></div>
-        <div class="stage" id="st-tts"><b>6. TTS Output</b><span>waiting</span></div>
+      <!-- Dynamic Search Results -->
+      <div id="searchResultsPanel" class="results-panel hidden">
+        <div class="reply-head">
+          <strong id="searchResultsTitle" style="color: var(--navy);">Matching Schemes</strong>
+          <button type="button" id="closeResultsBtn" class="btn btn-outline btn-sm">Clear ✕</button>
+        </div>
+        <div id="searchResultsGrid" class="results-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Multilingual Voice Agent (Full-width seamless section, no box) -->
+  <section id="voice-agent" class="section voice-full-section">
+    <div class="voice-card voice-seamless">
+      <img class="voice-bg-art" src="assets/voice_parliament.jpg" alt="India Parliament House" />
+      <div class="voice-fade"></div>
+      <div class="container">
+        <div class="voice-inner">
+          <span class="voice-badge">🔍 AI for Bharat</span>
+          <h2 data-i18n="voice_title">Multilingual Voice Agent</h2>
+          <p class="desc" data-i18n="voice_desc">
+            Ask about any scheme, get instant answers<br />
+            in Hindi, English or regional languages.
+          </p>
+
+          <div class="voice-controls">
+            <select id="voiceLang" class="lang-select" aria-label="Voice Language">
+              <option value="hi-IN">🌐 Hindi</option>
+              <option value="en-IN">🌐 English</option>
+              <option value="ta-IN">🌐 Tamil</option>
+              <option value="te-IN">🌐 Telugu</option>
+              <option value="bn-IN">🌐 Bengali</option>
+              <option value="mr-IN">🌐 Marathi</option>
+              <option value="gu-IN">🌐 Gujarati</option>
+              <option value="kn-IN">🌐 Kannada</option>
+              <option value="ml-IN">🌐 Malayalam</option>
+              <option value="pa-IN">🌐 Punjabi</option>
+            </select>
+            <button type="button" id="micBtn" class="btn btn-navy" data-i18n="voice_speak">🎤 Start Speaking</button>
+            <button type="button" id="typeInsteadBtn" class="btn btn-outline" data-i18n="voice_type">Type Instead</button>
+            <select id="voiceCity" class="hidden" aria-label="City">
+              <option value="Lucknow">Lucknow</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Kanpur">Kanpur</option>
+              <option value="Varanasi">Varanasi</option>
+              <option value="Jaipur">Jaipur</option>
+              <option value="Nashik">Nashik</option>
+            </select>
+          </div>
+
+          <div class="voice-wave-block">
+            <div class="waveform" id="waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div id="micStatus" class="wave-caption" data-i18n="voice_hint">Say <strong>"PM-KISAN के बारे में बताएं"</strong></div>
+          </div>
+
+          <div id="voiceTypeDrawer" class="voice-input-row hidden">
+            <input id="voiceInput" type="text" data-i18n-placeholder="voice_ph" placeholder="Type your question in Hindi, English, or Hinglish..." />
+            <button type="button" id="voiceSendBtn" class="btn btn-saffron btn-sm" style="padding: 10px 20px;" data-i18n="voice_ask">Ask AI →</button>
+            <button type="button" id="recBtn" class="btn btn-whisper btn-sm">🎙 IndicWhisper</button>
+            <button type="button" id="stopAudioBtn" class="btn btn-outline btn-sm">Stop</button>
+            <label><input type="checkbox" id="autoSpeak" checked /> Speak</label>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <strong>Agent Response</strong>
-      <div id="answer">Ask about weather, cold storage / warehouse space, MSP, KCC, PM-KISAN, or crop advice.</div>
-      <div class="meta" id="answerMeta"></div>
+    <div class="container">
+      <!-- Compact Live Pipeline & Response Panel right underneath -->
+      <div class="voice-drawer-panel">
+        <div class="stage-strip" style="margin-top:0;">
+          <div class="stage-pill" id="st-asr"><b>1. ASR / Lang</b><span>waiting</span></div>
+          <div class="stage-pill" id="st-mod"><b>2. Moderation</b><span>waiting</span></div>
+          <div class="stage-pill" id="st-intent"><b>3. Intent Router</b><span>waiting</span></div>
+          <div class="stage-pill" id="st-context"><b>4. RAG / APIs</b><span>waiting</span></div>
+          <div class="stage-pill" id="st-llm"><b>5. Agent Reply</b><span>waiting</span></div>
+          <div class="stage-pill" id="st-tts"><b>6. TTS Output</b><span>waiting</span></div>
+        </div>
+        <div class="voice-reply-box" style="margin-top:12px;">
+          <div class="reply-head">
+            <strong style="color: var(--navy);" data-i18n="ai_response">AI Response</strong>
+            <div id="serviceBadges" class="pill-row"></div>
+          </div>
+          <div id="voiceAnswer" class="reply-text">Your voice or text answer will stream here in real time. Try asking about PM-KISAN, scholarships, pensions, weather in Lucknow, or cold storage capacity.</div>
+          <div id="voiceMeta" class="reply-meta"></div>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="card">
-      <strong>Context & Trace (Glossary, Vector RAG, Tool Outputs)</strong>
-      <pre id="traceBox">No query run yet.</pre>
+  <!-- Featured Tools & Campaigns -->
+  <section id="campaigns" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="camp_title">Featured Campaigns &amp; AI Tools</h2>
+          <p class="section-sub" data-i18n="camp_sub">Be a part of initiatives that build a better India</p>
+        </div>
+        <a href="#analyzer" class="view-link" data-i18n="camp_cta">Open ML Tools →</a>
+      </div>
+
+      <div class="campaigns-grid">
+        <button type="button" class="campaign-card pastel-orange" data-action="search" data-value="Scholarship">
+          <div class="campaign-icon">🎓</div>
+          <div class="campaign-body"><b>Education &amp; Scholarships</b><span>Browse student aid schemes</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-green" data-action="jump" data-value="#analyzer">
+          <div class="campaign-icon">📄</div>
+          <div class="campaign-body"><b>Scheme Analyziser</b><span>ML category &amp; level classifier</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-purple" data-action="ask" data-value="How do I check eligibility and apply for PM-KISAN?">
+          <div class="campaign-icon">🛡️</div>
+          <div class="campaign-body"><b>Eligibility Checker</b><span>Ask AI about eligibility rules</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-orange" data-action="ask" data-value="What documents are required for UP scholarship and pension?">
+          <div class="campaign-icon">📋</div>
+          <div class="campaign-body"><b>Document Assistant</b><span>Required certificates &amp; proofs</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-green" data-action="search" data-value="Beti Bachao">
+          <div class="campaign-icon">🌱</div>
+          <div class="campaign-body"><b>Beti Bachao Beti Padhao</b><span>Women &amp; girl child initiatives</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-peach" data-action="ask" data-value="PM-KISAN के बारे में बताएं">
+          <div class="campaign-icon">⭐</div>
+          <div class="campaign-body"><b>PM-KISAN Samman Nidhi</b><span>Direct income support for farmers</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-blue" data-action="ask" data-value="What is MSP and how does e-NAM work?">
+          <div class="campaign-icon">💬</div>
+          <div class="campaign-body"><b>Application Guide</b><span>Step-by-step scheme glossary</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+        <button type="button" class="campaign-card pastel-sky" data-action="jump" data-value="#voice-agent">
+          <div class="campaign-icon">🎙</div>
+          <div class="campaign-body"><b>Voice Assistant</b><span>Ask in your regional language</span></div>
+          <span class="campaign-arrow">→</span>
+        </button>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    const micBtn = document.getElementById("micBtn");
-    const recBtn = document.getElementById("recBtn");
-    const sendBtn = document.getElementById("sendBtn");
-    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
-    const queryInput = document.getElementById("queryInput");
-    const langSelect = document.getElementById("langSelect");
-    const citySelect = document.getElementById("citySelect");
-    const autoSpeak = document.getElementById("autoSpeak");
-    const micStatus = document.getElementById("micStatus");
-    const answerEl = document.getElementById("answer");
-    const answerMeta = document.getElementById("answerMeta");
-    const traceBox = document.getElementById("traceBox");
-    const statusBadges = document.getElementById("statusBadges");
-    const API_BASE = window.location.protocol === "file:" ? "http://localhost:8000" : "";
-    const schemesLink = document.getElementById("schemesLink");
-    if (schemesLink) schemesLink.href = `${API_BASE}/schemes`;
+  <!-- Live Scheme Analyziser (ML Pipeline) -->
+  <section id="analyzer" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="an_title">Live Scheme Analyziser (ML Classifier)</h2>
+          <p class="section-sub" data-i18n="an_sub">Powered by 3 trained scikit-learn pipelines (Calibrated LinearSVC, Multi-Label OneVsRest, State vs Central)</p>
+        </div>
+        <div class="pill-row">
+          <button type="button" class="btn btn-outline btn-sm" id="presetAgri">Try Agri Preset</button>
+          <button type="button" class="btn btn-outline btn-sm" id="presetEdu">Try Scholarship Preset</button>
+          <button type="button" class="btn btn-outline btn-sm" id="presetPension">Try Pension Preset</button>
+        </div>
+      </div>
 
-    let recognition = null;
-    let isListening = false;
-    let activeAudio = null;
+      <div class="analyzer-card">
+        <div class="analyzer-grid">
+          <form id="analyzerForm" class="form-grid">
+            <div class="form-field full">
+              <label for="anName" data-i18n="an_name">Scheme Name *</label>
+              <input id="anName" type="text" required placeholder="e.g. Post Matric Scholarship for SC Students" />
+            </div>
+            <div class="form-field full">
+              <label for="anDetails" data-i18n="an_details">Scheme Details *</label>
+              <textarea id="anDetails" rows="3" required placeholder="Describe the scheme objective and target beneficiaries..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="anBenefits" data-i18n="an_benefits">Benefits</label>
+              <input id="anBenefits" type="text" placeholder="e.g. Rs 15,000/year stipend" />
+            </div>
+            <div class="form-field">
+              <label for="anEligibility" data-i18n="an_elig">Eligibility</label>
+              <input id="anEligibility" type="text" placeholder="e.g. Annual income below Rs 2.5 lakh" />
+            </div>
+            <div class="form-field">
+              <label for="anTags" data-i18n="an_tags">Tags</label>
+              <input id="anTags" type="text" placeholder="e.g. Scholarship, Students, Education" />
+            </div>
+            <div class="form-field">
+              <label for="anLevel" data-i18n="an_level">Declared Level</label>
+              <select id="anLevel">
+                <option value="Central">Central</option>
+                <option value="State">State</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <button type="submit" class="btn btn-navy" data-i18n="an_submit">⚡ Classify Scheme with ML →</button>
+            </div>
+          </form>
 
-    function setStage(id, cls, text) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.className = "stage " + (cls || "");
-      el.querySelector("span").textContent = text;
-    }
+          <div class="result-box" id="analyzerResult">
+            <h3 style="margin:0 0 8px;color:var(--navy);" data-i18n="an_output">Prediction Output</h3>
+            <p class="muted" style="font-size:0.9rem;">
+              Fill in a scheme on the left (or click a preset above) and press <strong>Classify Scheme with ML</strong> to predict:
+            </p>
+            <ul style="color:var(--muted);font-size:0.88rem;padding-left:18px;">
+              <li>Primary Category (14 stratified classes) + top-5 probabilities</li>
+              <li>Multi-Label Categories (all 15 canonical categories)</li>
+              <li>Predicted Level (<strong>Central</strong> vs <strong>State</strong>)</li>
+              <li>Extracted domain signals (monetary, scholarship, pension, loan)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    function resetStages() {
-      ["st-asr", "st-mod", "st-intent", "st-context", "st-llm", "st-tts"].forEach((id) => setStage(id, "", "waiting"));
-    }
+  <!-- How AI Works -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="how_title">How AI Works</h2>
+          <p class="section-sub" data-i18n="how_sub">Get started in three simple steps</p>
+        </div>
+      </div>
 
-    function stopAudio() {
-      if (activeAudio) {
-        activeAudio.pause();
-        activeAudio = null;
-      }
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    }
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-i18n="step1_t">Search or Speak</h3>
+          <p data-i18n="step1_d">Search 3,397+ schemes by keyword/category, or speak in Hindi, English, or regional languages using our Voice Agent.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-i18n="step2_t">Understand &amp; Classify</h3>
+          <p data-i18n="step2_d">Our ML models moderate, route intent, retrieve verified context, classify category &amp; level, and synthesize clear answers.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-i18n="step3_t">Apply Confidently</h3>
+          <p data-i18n="step3_d">Get benefits, eligibility criteria, required documents, and step-by-step guidance — spoken back to you in your language.</p>
+        </div>
+      </div>
 
-    function speakText(text, ttsPayload, langCode) {
-      if (!autoSpeak.checked || !text) return;
-      stopAudio();
+      <!-- Live Stats Strip -->
+      <div class="stats-strip">
+        <div class="stat-item">
+          <div class="stat-icon">📊</div>
+          <div><div class="stat-val" id="statSchemes">3,397</div><div class="stat-lbl" data-i18n="stat_schemes">Clean Schemes Indexed</div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">🏛</div>
+          <div><div class="stat-val" id="statCats">15</div><div class="stat-lbl" data-i18n="stat_cats">Official Categories</div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">🎯</div>
+          <div><div class="stat-val" id="statAcc">80.4%</div><div class="stat-lbl" data-i18n="stat_acc">Primary Test Accuracy</div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-icon">🇮🇳</div>
+          <div><div class="stat-val">22</div><div class="stat-lbl" data-i18n="stat_langs">Indian Languages Ready</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      if (ttsPayload && ttsPayload.audio_base64) {
-        const mime = ttsPayload.mime_type || "audio/wav";
-        activeAudio = new Audio(`data:${mime};base64,${ttsPayload.audio_base64}`);
-        activeAudio.play().catch((err) => {
-          micStatus.textContent = "Audio autoplay blocked: " + err.message;
-        });
-        setStage("st-tts", "done", "Bhashini audio");
-        return;
-      }
+  <!-- Tricolor Wave + Navy Footer -->
+  <div class="tricolor-bar"></div>
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color:#fff;margin-bottom:10px;">
+            <div class="brand-emblem" style="background:rgba(255,255,255,0.14);">🏛</div>
+            <div class="brand-text">
+              <div class="brand-name" style="color:#fff;">Scheme<span>Sense</span></div>
+              <div class="brand-tag" style="color:#cbd5e1;">Find · Understand · Apply</div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;color:#cbd5e1;max-width:300px;margin:0;" data-i18n="ft_desc">
+            Your trusted AI-powered multilingual guide for government schemes, agriculture, and citizen services in India.
+          </p>
+        </div>
+        <div>
+          <h4 data-i18n="ft_quick">Quick Links</h4>
+          <a href="#categories">Explore Schemes</a>
+          <a href="#voice-agent">Voice Agent</a>
+          <a href="#analyzer">Scheme Analyziser</a>
+        </div>
+        <div>
+          <h4 data-i18n="ft_dev">Developer &amp; APIs</h4>
+          <a href="/docs" target="_blank">Swagger API Docs</a>
+          <a href="/health" target="_blank">Health Status</a>
+          <a href="/api/v1/registry" target="_blank">AI4Bharat Registry</a>
+          <a href="/api/overview" target="_blank">Training Metrics JSON</a>
+        </div>
+        <div>
+          <h4 data-i18n="ft_stay">Stay Connected</h4>
+          <p style="font-size:0.84rem;color:#cbd5e1;margin:0;" data-i18n="ft_stay_sub">Get updates on new schemes &amp; AI features.</p>
+          <form class="sub-form" id="subForm">
+            <input type="email" data-i18n-placeholder="ft_email_ph" placeholder="Enter your email" required />
+            <button type="submit" data-i18n="ft_sub_btn">Subscribe</button>
+          </form>
+          <div id="subMsg" style="font-size:0.78rem;color:#86efac;margin-top:6px;"></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 SchemeSense · AI for Bharat Hackathon</span>
+        <span data-i18n="ft_bottom_r">Made with ❤ for a Viksit Bharat 🇮🇳</span>
+      </div>
+    </div>
+  </footer>
 
-      if ("speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = langCode || langSelect.value || "en-IN";
-        window.speechSynthesis.speak(utter);
-        setStage("st-tts", "done", "Browser TTS");
-      } else {
-        setStage("st-tts", "active", "TTS unavailable");
-      }
-    }
-
-    async function loadHealth() {
-      try {
-        const res = await fetch(`${API_BASE}/health`);
-        const data = await res.json();
-        const bhashini = data.services?.bhashini_asr_tts || "fallback";
-        const llm = data.services?.llm || "offline_grounded";
-        const weather = data.services?.weather_api || "fallback";
-        const allModels = Object.values(data.models_loaded || {}).every(Boolean);
-        statusBadges.innerHTML = `
-          <span class="badge ${allModels ? "live" : "fallback"}">ML Artifacts: ${allModels ? "Loaded" : "Missing"}</span>
-          <span class="badge ${bhashini === "live" ? "live" : "fallback"}">Bhashini: ${bhashini}</span>
-          <span class="badge ${llm === "live" ? "live" : "fallback"}">LLM: ${llm}</span>
-          <span class="badge ${weather.includes("live") ? "live" : "fallback"}">Weather: ${weather}</span>
-        `;
-      } catch (e) {
-        statusBadges.innerHTML = `<span class="badge fallback">Backend offline — run: uvicorn app.main:app --port 8000 --reload</span>`;
-      }
-    }
-
-    async function sendQuery(text, fromVoice = false) {
-      const cleaned = (text || "").trim();
-      if (!cleaned) return;
-
-      resetStages();
-      setStage("st-asr", "done", fromVoice ? `voice (${langSelect.value})` : "text input");
-      answerEl.textContent = "";
-      answerMeta.textContent = "";
-      traceBox.textContent = "Processing...";
-
-      const shortLang = langSelect.value.split("-")[0];
-      try {
-        const res = await fetch(`${API_BASE}/api/v1/query/stream`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: cleaned,
-            language: fromVoice ? shortLang : null,
-            location: citySelect.value,
-            include_tts: true,
-          }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let finalPayload = null;
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          const blocks = buffer.split("\n\n");
-          buffer = blocks.pop() || "";
-
-          for (const block of blocks) {
-            const lines = block.split("\n");
-            let eventName = "message";
-            let dataStr = "";
-            for (const line of lines) {
-              if (line.startsWith("event:")) eventName = line.slice(6).trim();
-              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
-            }
-            if (!dataStr) continue;
-            const payload = JSON.parse(dataStr);
-
-            if (eventName === "moderation") {
-              setStage("st-mod", payload.allowed ? "done" : "blocked", payload.label);
-            } else if (eventName === "intent") {
-              setStage("st-intent", "done", `${payload.intent} (${Math.round(payload.confidence * 100)}%)`);
-            } else if (eventName === "context") {
-              const g = (payload.glossary_hits || []).length;
-              const r = (payload.rag_hits || []).length;
-              const t = (payload.tool_outputs || []).length;
-              setStage("st-context", "done", `G:${g} RAG:${r} API:${t}`);
-              traceBox.textContent = JSON.stringify(payload, null, 2);
-            } else if (eventName === "token") {
-              answerEl.textContent += payload.text;
-              setStage("st-llm", "active", "streaming...");
-            } else if (eventName === "tts") {
-              setStage("st-tts", "active", payload.mode);
-            } else if (eventName === "done") {
-              finalPayload = payload;
-              setStage("st-llm", "done", payload.answer_mode);
-              answerMeta.textContent = `Language: ${payload.language} | Total latency: ${payload.latencies?.total_ms} ms` +
-                (payload.warnings?.length ? ` | Warnings: ${payload.warnings.join(" ; ")}` : "");
-              if (!traceBox.textContent || traceBox.textContent === "Processing...") {
-                traceBox.textContent = JSON.stringify({
-                  glossary_hits: payload.glossary_hits,
-                  rag_hits: payload.rag_hits,
-                  tool_outputs: payload.tool_outputs,
-                }, null, 2);
-              }
-              speakText(payload.answer, payload.tts, langSelect.value);
-            }
-          }
-        }
-      } catch (err) {
-        answerEl.textContent = "Error: " + err.message;
-        traceBox.textContent = String(err);
-      }
-    }
-
-    function setupSpeechRecognition() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        micBtn.disabled = true;
-        micStatus.textContent = "Browser SpeechRecognition not supported here. Use Chrome or Edge, or type below.";
-        return null;
-      }
-      const sr = new SR();
-      sr.continuous = false;
-      sr.interimResults = true;
-
-      sr.onstart = () => {
-        isListening = true;
-        micBtn.classList.add("listening");
-        micBtn.textContent = "⏹ Listening...";
-        micStatus.textContent = "Speak now...";
-        setStage("st-asr", "active", "listening...");
-      };
-
-      sr.onresult = (event) => {
-        let transcript = "";
-        let isFinal = false;
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-          if (event.results[i].isFinal) isFinal = true;
-        }
-        queryInput.value = transcript;
-        if (isFinal) {
-          micStatus.textContent = `Heard: "${transcript}"`;
-          sendQuery(transcript, true);
-        }
-      };
-
-      sr.onerror = (event) => {
-        micStatus.textContent = "Mic error: " + event.error;
-      };
-
-      sr.onend = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        micBtn.textContent = "🎤 Start Speaking";
-      };
-      return sr;
-    }
-
-    recognition = setupSpeechRecognition();
-
-    micBtn.addEventListener("click", () => {
-      stopAudio();
-      if (!recognition) return;
-      if (isListening) {
-        recognition.stop();
-      } else {
-        recognition.lang = langSelect.value;
-        recognition.start();
-      }
-    });
-
-    // Real audio recording sent to /api/v1/query/voice (Bhashini ASR or local IndicWhisper)
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let isRecording = false;
-
-    async function sendAudioBlob(blob) {
-      resetStages();
-      setStage("st-asr", "active", "transcribing...");
-      micStatus.textContent = "Sending audio to backend ASR (Bhashini / IndicWhisper)...";
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const b64 = String(reader.result || "").split(",")[1] || "";
-        const shortLang = langSelect.value.split("-")[0];
-        try {
-          const res = await fetch(`${API_BASE}/api/v1/query/voice`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              audio_base64: b64,
-              audio_format: blob.type.includes("ogg") ? "ogg" : "webm",
-              source_language: shortLang,
-              location: citySelect.value,
-              include_tts: true,
-              hint_text: queryInput.value || null,
-            }),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const payload = await res.json();
-          queryInput.value = payload.query || "";
-          setStage("st-asr", "done", `${payload.asr_mode} (${payload.language})`);
-          setStage("st-mod", payload.moderation?.allowed ? "done" : "blocked", payload.moderation?.label || "");
-          if (payload.intent) {
-            setStage("st-intent", "done", `${payload.intent.intent} (${Math.round(payload.intent.confidence * 100)}%)`);
-          }
-          const g = (payload.glossary_hits || []).length;
-          const r = (payload.rag_hits || []).length;
-          const t = (payload.tool_outputs || []).length;
-          setStage("st-context", "done", `G:${g} RAG:${r} API:${t}`);
-          setStage("st-llm", "done", payload.answer_mode);
-          answerEl.textContent = payload.answer || "";
-          answerMeta.textContent = `Language: ${payload.language} | ASR: ${payload.asr_mode} | Latency: ${payload.latencies?.total_ms} ms` +
-            (payload.warnings?.length ? ` | Warnings: ${payload.warnings.join(" ; ")}` : "");
-          traceBox.textContent = JSON.stringify({
-            glossary_hits: payload.glossary_hits,
-            rag_hits: payload.rag_hits,
-            tool_outputs: payload.tool_outputs,
-          }, null, 2);
-          micStatus.textContent = `Transcribed (${payload.asr_mode}): "${payload.query}"`;
-          speakText(payload.answer, payload.tts, langSelect.value);
-        } catch (err) {
-          setStage("st-asr", "blocked", "error");
-          micStatus.textContent = "Audio ASR error: " + err.message;
-          answerEl.textContent = "Error: " + err.message;
-        }
-      };
-      reader.readAsDataURL(blob);
-    }
-
-    recBtn.addEventListener("click", async () => {
-      stopAudio();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        micStatus.textContent = "Microphone recording not supported in this browser.";
-        return;
-      }
-      if (isRecording && mediaRecorder) {
-        mediaRecorder.stop();
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recordedChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-        };
-        mediaRecorder.onstop = () => {
-          isRecording = false;
-          recBtn.textContent = "🎙 IndicWhisper Rec";
-          stream.getTracks().forEach((tr) => tr.stop());
-          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          sendAudioBlob(blob);
-        };
-        isRecording = true;
-        recBtn.textContent = "⏹ Stop & Transcribe";
-        micStatus.textContent = "Recording audio... click 'Stop & Transcribe' when done.";
-        setStage("st-asr", "active", "recording...");
-        mediaRecorder.start();
-      } catch (err) {
-        micStatus.textContent = "Mic permission error: " + err.message;
-      }
-    });
-
-    sendBtn.addEventListener("click", () => sendQuery(queryInput.value, false));
-    stopSpeakBtn.addEventListener("click", stopAudio);
-    queryInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendQuery(queryInput.value, false);
-    });
-
-    loadHealth();
-  </script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
