@@ -310,8 +310,18 @@
       const res = await fetch(`${API_BASE}/api/v1/eligibility/match`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(getProfile()),
       });
+      if (res.status === 401) {
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData.detail || "Please log in to save your eligibility assessment.";
+        showError(msg);
+        if (window.SchemeSenseAuth?.openModal) {
+          window.SchemeSenseAuth.openModal("login", msg);
+        }
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       lastResults = data.results || [];

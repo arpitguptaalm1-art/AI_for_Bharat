@@ -44,6 +44,21 @@
           <option value="pa-IN">🌐 ਪੰਜਾਬੀ</option>
         </select>
         <a href="#eligibility-checker" class="btn btn-saffron btn-sm" id="navCtaBtn">✓ Check Eligibility</a>
+        <button type="button" id="navAuthBtn" class="btn btn-outline btn-sm nav-auth-btn" data-i18n="nav_login">👤 Login / Sign Up</button>
+        <div id="navUserWrap" class="nav-user-wrap hidden">
+          <button type="button" id="navUserBtn" class="nav-user-btn" aria-haspopup="menu">
+            <span id="navUserAvatar" class="nav-user-avatar">U</span>
+            <span id="navUserName">User</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div id="navUserDropdown" class="nav-user-dropdown hidden" role="menu">
+            <div class="nav-user-meta">
+              <strong id="navUserEmail"></strong>
+            </div>
+            <button type="button" id="navSavedChecksBtn" role="menuitem">Saved Eligibility Checks</button>
+            <button type="button" id="navLogoutBtn" class="logout-item" role="menuitem">Logout</button>
+          </div>
+        </div>
         <span id="navStatusPill" class="status-dot-pill warn" style="display:none;">● Checking...</span>
       </div>
     </div>
@@ -739,7 +754,78 @@
     <div class="vf-progress"><div id="vfProgressBar"></div></div>
   </div>
 
+  <!-- Auth Modal (Login / Sign Up) -->
+  <div id="authModal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-modal-card">
+      <button type="button" id="authCloseBtn" class="auth-modal-close" aria-label="Close">✕</button>
+      <div class="auth-modal-head">
+        <div class="brand-emblem" style="width:42px;height:42px;">🏛</div>
+        <div>
+          <h3 id="authTitle">Welcome to SchemeSense</h3>
+          <p id="authSubtitle" class="muted">Sign in to access saved scheme assessments and protected features.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="authTabLogin" class="auth-tab active" role="tab">Login</button>
+        <button type="button" id="authTabSignup" class="auth-tab" role="tab">Sign Up</button>
+      </div>
+
+      <div id="authErrorMsg" class="auth-alert error hidden" role="alert"></div>
+      <div id="authSuccessMsg" class="auth-alert success hidden" role="status"></div>
+
+      <form id="authLoginForm" class="auth-form">
+        <div class="auth-field">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <div class="auth-pw-wrap">
+            <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="loginPassword">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-saffron auth-submit-btn">Sign In</button>
+      </form>
+
+      <form id="authSignupForm" class="auth-form hidden">
+        <div class="auth-field">
+          <label for="signupName">Full Name</label>
+          <input id="signupName" type="text" placeholder="Enter your full name" autocomplete="name" required />
+        </div>
+        <div class="auth-field">
+          <label for="signupEmail">Email Address</label>
+          <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+        <div class="auth-field">
+          <label for="signupPassword">Password (min 6 characters)</label>
+          <div class="auth-pw-wrap">
+            <input id="signupPassword" type="password" placeholder="Create a password" autocomplete="new-password" minlength="6" required />
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="signupPassword">Show</button>
+          </div>
+        </div>
+        <button type="submit" id="signupSubmitBtn" class="btn btn-navy auth-submit-btn">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Saved Eligibility Checks Modal -->
+  <div id="savedChecksModal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+    <div class="auth-modal-card">
+      <button type="button" id="savedCloseBtn" class="auth-modal-close" aria-label="Close">✕</button>
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="savedTitle">Saved Eligibility Checks</h3>
+          <p class="muted">Assessments saved under your account.</p>
+        </div>
+      </div>
+      <div id="savedChecksList" class="auth-saved-list"></div>
+    </div>
+  </div>
+
   <script src="i18n.js"></script>
+  <script src="auth.js"></script>
   <script src="app.js"></script>
   <script src="eligibility.js"></script>
 </body>

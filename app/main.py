@@ -7,7 +7,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +21,7 @@ from app.schemas import (
     VoiceTranscriptRequest,
 )
 from app.services.ai4bharat_models import AI4BharatModelSuite
+from app.services.auth import SESSION_COOKIE_NAME, SESSION_TTL_DAYS, AuthService, extract_session_token
 from app.services.eligibility_engine import (
     ELIGIBILITY_SCHEMES,
     EligibilityAssessmentStore,
@@ -41,6 +42,7 @@ orchestrator = AgentOrchestrator(settings)
 model_suite = AI4BharatModelSuite(settings)
 scheme_analyzer = SchemeAnalyzerService()
 eligibility_store = EligibilityAssessmentStore(settings.data_dir / "eligibility_assessments.db")
+auth_service = AuthService(settings.data_dir / "auth.db")
 
 ALLOWED_FIGURES = {
     "cleaning_summary.svg",
@@ -149,6 +151,77 @@ async def serve_ui_eligibility() -> FileResponse:
     return FileResponse(APP_STATIC_DIR / "eligibility.js", media_type="application/javascript")
 
 
+@app.get("/auth.js", include_in_schema=False)
+async def serve_ui_auth() -> FileResponse:
+    return FileResponse(APP_STATIC_DIR / "auth.js", media_type="application/javascript")
+
+
+class AuthRegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=120)
+    email: str = Field(..., min_length=5, max_length=200)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=200)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+def _set_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=SESSION_TTL_DAYS * 24 * 60 * 60,
+        httponly=True,
+        samesite="lax",
+        secure=False,
+        path="/",
+    )
+
+
+@app.post("/api/v1/auth/register", tags=["auth"])
+async def auth_register(payload: AuthRegisterRequest, response: Response) -> dict[str, object]:
+    user, token = auth_service.register(
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+    )
+    _set_session_cookie(response, token)
+    return {"user": user, "token": token}
+
+
+@app.post("/api/v1/auth/login", tags=["auth"])
+async def auth_login(payload: AuthLoginRequest, response: Response) -> dict[str, object]:
+    user, token = auth_service.login(email=payload.email, password=payload.password)
+    _set_session_cookie(response, token)
+    return {"user": user, "token": token}
+
+
+@app.post("/api/v1/auth/logout", tags=["auth"])
+async def auth_logout(request: Request, response: Response) -> dict[str, object]:
+    auth_service.revoke_token(extract_session_token(request))
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    return {"status": "logged_out"}
+
+
+def _require_user(request: Request) -> dict[str, object]:
+    return auth_service.require_user(request)
+
+
+@app.get("/api/v1/auth/me", tags=["auth"])
+async def auth_me(user: dict[str, object] = Depends(_require_user)) -> dict[str, object]:
+    return {"user": user}
+
+
+@app.get("/api/v1/eligibility/history", tags=["eligibility"])
+async def list_saved_eligibility(
+    user: dict[str, object] = Depends(_require_user),
+) -> dict[str, object]:
+    """Return saved eligibility assessments belonging to the authenticated user."""
+    items = eligibility_store.list_by_user(str(user["id"]))
+    return {"total": len(items), "items": items}
+
+
 @app.get("/api/v1/eligibility/schemes", tags=["eligibility"])
 async def list_eligibility_schemes() -> dict[str, object]:
     """Return structured government schemes with criteria, benefits, documents, and official sources."""
@@ -166,22 +239,37 @@ async def get_eligibility_scheme(scheme_id: str) -> dict[str, object]:
 @app.post("/api/v1/eligibility/check", tags=["eligibility"])
 async def check_eligibility(
     profile: UserEligibilityProfile,
+    request: Request,
     scheme_ids: str | None = Query(None, description="Comma-separated scheme IDs to check"),
 ) -> dict[str, object]:
     """Evaluate user profile against selected schemes using the deterministic rule-based engine."""
+    current_user = auth_service.get_current_user_optional(request)
+    if profile.consent_to_save and current_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Please log in to save your eligibility assessment.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     ids = [s.strip() for s in scheme_ids.split(",")] if scheme_ids else None
     result = evaluate_all_schemes(profile, scheme_ids=ids)
-    if profile.consent_to_save:
-        result["assessment_id"] = eligibility_store.save(profile, result["counts"])
+    if profile.consent_to_save and current_user is not None:
+        result["assessment_id"] = eligibility_store.save(profile, result["counts"], user_id=str(current_user["id"]))
     return result
 
 
 @app.post("/api/v1/eligibility/match", tags=["eligibility"])
-async def match_all_eligibility_schemes(profile: UserEligibilityProfile) -> dict[str, object]:
+async def match_all_eligibility_schemes(profile: UserEligibilityProfile, request: Request) -> dict[str, object]:
     """Find All Schemes For Me: evaluate profile against all structured schemes ranked by relevance."""
+    current_user = auth_service.get_current_user_optional(request)
+    if profile.consent_to_save and current_user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Please log in to save your eligibility assessment.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     result = evaluate_all_schemes(profile)
-    if profile.consent_to_save:
-        result["assessment_id"] = eligibility_store.save(profile, result["counts"])
+    if profile.consent_to_save and current_user is not None:
+        result["assessment_id"] = eligibility_store.save(profile, result["counts"], user_id=str(current_user["id"]))
     return result
 
 
@@ -384,8 +472,10 @@ async def get_registry() -> dict[str, object]:
 
 
 @app.post("/api/v1/admin/reload", tags=["admin"])
-async def reload_artifacts() -> dict[str, object]:
-    """Hot-reload newly trained ML artifacts (both voice agent and scheme_analyziser)."""
+async def reload_artifacts(
+    _: dict[str, object] = Depends(_require_user),
+) -> dict[str, object]:
+    """Hot-reload newly trained ML artifacts (requires authentication)."""
     status = orchestrator.reload_models()
     status["scheme_analyzer"] = scheme_analyzer.reload()
     return {"reloaded": status, "metrics": orchestrator.load_metrics_summary()}

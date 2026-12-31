@@ -338,26 +338,56 @@ class EligibilityAssessmentStore:
                     id TEXT PRIMARY KEY,
                     created_at TEXT NOT NULL,
                     profile_json TEXT NOT NULL,
-                    summary_json TEXT NOT NULL
+                    summary_json TEXT NOT NULL,
+                    user_id TEXT
                 )
                 """
             )
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(eligibility_assessments)").fetchall()}
+            if "user_id" not in cols:
+                conn.execute("ALTER TABLE eligibility_assessments ADD COLUMN user_id TEXT")
             conn.commit()
 
-    def save(self, profile: UserEligibilityProfile, summary: dict[str, Any]) -> str:
+    def save(self, profile: UserEligibilityProfile, summary: dict[str, Any], user_id: str | None = None) -> str:
         assessment_id = str(uuid.uuid4())
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
-                "INSERT INTO eligibility_assessments (id, created_at, profile_json, summary_json) VALUES (?, ?, ?, ?)",
+                "INSERT INTO eligibility_assessments (id, created_at, profile_json, summary_json, user_id) VALUES (?, ?, ?, ?, ?)",
                 (
                     assessment_id,
                     datetime.now(timezone.utc).isoformat(),
                     profile.model_dump_json(),
                     json.dumps(summary),
+                    user_id,
                 ),
             )
             conn.commit()
         return assessment_id
+
+    def list_by_user(self, user_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        capped = max(1, min(limit, 50))
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT id, created_at, profile_json, summary_json
+                FROM eligibility_assessments
+                WHERE user_id = ?
+                ORDER BY created_at DESC
+                LIMIT ?
+                """,
+                (user_id, capped),
+            ).fetchall()
+        items: list[dict[str, Any]] = []
+        for row_id, created_at, profile_json, summary_json in rows:
+            items.append(
+                {
+                    "id": row_id,
+                    "created_at": created_at,
+                    "profile": json.loads(profile_json),
+                    "summary": json.loads(summary_json),
+                }
+            )
+        return items
 
 
 def evaluate_scheme(profile: UserEligibilityProfile, scheme: dict[str, Any]) -> SchemeEligibilityResult:
